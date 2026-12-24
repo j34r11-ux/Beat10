@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEAT 10 — Adivina la Canción</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            studio: {
+              950: '#07080f',
+              900: '#0d101c',
+              800: '#15192b',
+              700: '#1f2540'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --neon-cyan: #22d3ee;
+      --neon-pink: #f43f5e;
+      --neon-violet: #a855f7;
+      --neon-emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #07080f;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(244, 63, 94, 0.12), transparent 45%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism panels */
+    .glass {
+      background: rgba(17, 22, 38, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Vinilo animado */
+    .vinyl-disc {
+      background:
+        radial-gradient(circle at center, #111827 0%, #111827 18%, transparent 18.5%),
+        repeating-radial-gradient(circle at center, #090b12 0px, #090b12 2px, #161b2e 3px, #090b12 5px);
+      box-shadow:
+        0 0 0 4px rgba(255, 255, 255, 0.06),
+        0 18px 45px rgba(0, 0, 0, 0.7),
+        0 0 35px rgba(168, 85, 247, 0.25);
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-spin {
+      animation: spinVinyl 4.5s linear infinite;
+    }
+
+    .vinyl-paused {
+      animation-play-state: paused !important;
+    }
+
+    /* Ondas de sonido Splash */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.25); opacity: 0.6; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+
+    /* Animaciones de revelación y puntaje */
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseScore {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    .score-bump {
+      animation: pulseScore 0.45s ease;
+    }
+
+    /* Botones neón */
+    .btn-neon-primary {
+      background: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 55%, #ec4899 100%);
+      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-neon-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(139, 92, 246, 0.52);
+      filter: brightness(1.07);
+    }
+
+    .btn-neon-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-neon-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Range slider personalizado */
+    input[type="range"] {
+      accent-color: #22d3ee;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-fuchsia-500/40 selection:text-white">
+
+  <!-- ==================== 1. SPLASH SCREEN ==================== -->
+  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07080f] transition-opacity duration-500">
+    <div class="relative flex flex-col items-center">
+      <!-- Vinilo Splash -->
+      <div class="relative w-32 h-32 rounded-full vinyl-disc vinyl-spin flex items-center justify-center mb-6">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-cyan-400 via-violet-500 to-pink-500 flex items-center justify-center shadow-lg">
+          <div class="w-3.5 h-3.5 rounded-full bg-[#07080f]"></div>
+        </div>
+      </div>
+      <!-- Ondas EQ -->
+      <div class="flex items-end gap-1.5 h-9 mb-4">
+        <span class="eq-bar w-1.5 h-full rounded-full bg-cyan-400" style="animation-delay:0s"></span>
+        <span class="eq-bar w-1.5 h-full rounded-full bg-violet-400" style="animation-delay:0.15s"></span>
+        <span class="eq-bar w-1.5 h-full rounded-full bg-pink-500" style="animation-delay:0.3s"></span>
+        <span class="eq-bar w-1.5 h-full rounded-full bg-cyan-400" style="animation-delay:0.45s"></span>
+        <span class="eq-bar w-1.5 h-full rounded-full bg-emerald-400" style="animation-delay:0.2s"></span>
+        <span class="eq-bar w-1.5 h-full rounded-full bg-violet-500" style="animation-delay:0.35s"></span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-cyan-300 via-violet-300 to-pink-400 bg-clip-text text-transparent">
+        BEAT 10
+      </h1>
+      <p class="text-slate-400 text-sm tracking-widest uppercase mt-1">Adivina la Canción</p>
+    </div>
+  </div>
+
+  <!-- ==================== TOASTS / NOTIFICACIONES ==================== -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== CONFETI CANVAS (PODIO) ==================== -->
+  <canvas id="confettiCanvas" class="fixed inset-0 z-40 pointer-events-none hidden"></canvas>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- Header Global -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-400 via-violet-500 to-pink-500 p-[2px] shadow-lg shadow-violet-500/25">
+          <div class="w-full h-full rounded-[14px] bg-studio-950 flex items-center justify-center">
+            <svg class="w-6 h-6 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight leading-none">
+            BEAT <span class="text-cyan-400">10</span>
+          </h1>
+          <p class="text-xs text-slate-400 mt-0.5">10s para adivinar • 30s para celebrar</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="activeSourceBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full glass-soft text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="activeSourceText">Modo Demo</span>
+        </span>
+        <button id="btnReturnSetup" class="hidden text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl glass-soft hover:bg-white/10 text-slate-200 transition">
+          ⚙ Configuración
+        </button>
+      </div>
+    </header>
+
+    <!-- Banner de recuperación de partida guardada -->
+    <div id="resumeBanner" class="hidden mb-6 glass rounded-2xl p-4 border-cyan-400/30 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-lg">💾</div>
+        <div>
+          <p class="font-bold text-sm sm:text-base text-white">Hay una partida sin terminar</p>
+          <p id="resumeBannerInfo" class="text-xs text-slate-300">Puedes continuar exactamente donde se quedaron.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnResumeGame" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+          Reanudar partida
+        </button>
+        <button id="btnDiscardSaved" class="px-3 py-2 rounded-xl glass-soft hover:bg-white/10 text-slate-300 text-xs sm:text-sm transition">
+          Descartar
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== VISTA 1: CONFIGURACIÓN ==================== -->
+    <main id="setupView" class="space-y-6">
+
+      <!-- Sección A: Fuente de Música -->
+      <section class="glass rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center text-sm font-bold">1</span>
+            Fuente de Música
+          </h2>
+          <span class="text-xs text-slate-400">Elige cómo reproducir las canciones</span>
+        </div>
+
+        <!-- Pestañas -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
+          <button data-source-tab="demo" class="source-tab flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm transition border border-cyan-400/60 bg-cyan-500/15 text-cyan-200">
+            <span>🎹</span> Modo Demo (Probar ahora)
+          </button>
+          <button data-source-tab="mp3" class="source-tab flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm transition border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">
+            <span>📁</span> Archivos MP3 Locales
+          </button>
+          <button data-source-tab="spotify" class="source-tab flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm transition border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10">
+            <span>🟢</span> Spotify Premium (SDK)
+          </button>
+        </div>
+
+        <!-- Panel: Modo Demo -->
+        <div id="panel-demo" class="source-panel space-y-3">
+          <div class="rounded-2xl bg-gradient-to-r from-cyan-500/10 via-violet-500/10 to-pink-500/10 border border-cyan-400/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-cyan-200 text-sm sm:text-base">16 melodías sintetizadas listas al instante</p>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                Generadas en tiempo real con Web Audio API (ritmo, bajo y melodía progresiva de 40+ segundos). Ideales para probar filtros de género/año, el cronómetro de 10s, revelación y los 30s sin archivos externos.
+              </p>
+            </div>
+            <div class="shrink-0 text-right">
+              <span id="demoMatchCount" class="inline-block px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-200 font-bold text-xs">
+                16 canciones disponibles
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Archivos MP3 Locales -->
+        <div id="panel-mp3" class="source-panel hidden space-y-4">
+          <div id="mp3DropZone" class="border-2 border-dashed border-white/20 hover:border-cyan-400/70 rounded-2xl p-6 text-center transition cursor-pointer bg-white/[0.02]">
+            <input id="mp3FileInput" type="file" accept=".mp3,.wav,.m4a,.ogg,audio/*" multiple class="hidden" />
+            <div class="text-3xl mb-2">🎧</div>
+            <p class="font-bold text-slate-100">Arrastra tus archivos de audio aquí o haz clic para seleccionarlos</p>
+            <p class="text-xs text-slate-400 mt-1">Soporta .mp3, .wav, .m4a y .ogg. El título y artista se extraen automáticamente del nombre del archivo.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex-1 min-w-[200px]">
+              <input id="mp3FilterInput" type="text" placeholder="Filtrar archivos cargados por palabra clave (opcional)..." class="w-full px-4 py-2.5 rounded-xl bg-studio-900 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="mp3StatusBadge" class="px-3 py-2 rounded-xl glass-soft text-xs font-bold text-slate-300">
+                0 archivos cargados
+              </span>
+              <button id="btnClearMp3" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold transition">
+                Limpiar
+              </button>
+            </div>
+          </div>
+
+          <div id="mp3FileList" class="hidden max-h-40 overflow-y-auto rounded-xl bg-studio-900/80 border border-white/5 p-2 space-y-1 text-xs"></div>
+        </div>
+
+        <!-- Panel: Spotify Premium (SDK) -->
+        <div id="panel-spotify" class="source-panel hidden space-y-4">
+          <!-- Aviso de entorno file:// o iframe -->
+          <div id="spotifyEnvWarning" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 p-4 text-amber-100 text-xs sm:text-sm space-y-1.5">
+            <p class="font-bold flex items-center gap-2"><span>⚠️</span> Entorno restringido detectado para Spotify SDK</p>
+            <p class="text-amber-200/90 leading-relaxed">
+              Este archivo se abrió desde <code id="spotifyOriginLabel" class="px-1.5 py-0.5 rounded bg-black/30 font-mono">file://</code> o dentro de un iframe de vista previa. Por seguridad de Spotify OAuth y DRM, el Web Playback SDK requiere abrirse en un navegador de escritorio bajo <code class="px-1.5 py-0.5 rounded bg-black/30 font-mono">http://127.0.0.1:PUERTO</code> o <code class="px-1.5 py-0.5 rounded bg-black/30 font-mono">https://</code>.
+              Si solo quieres probar el juego ahora mismo, te recomendamos usar <strong>Modo Demo</strong> o <strong>Archivos MP3 Locales</strong>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="spotifyClientId" class="block text-xs font-bold text-slate-300 uppercase tracking-wider">Spotify Client ID</label>
+              <input id="spotifyClientId" type="text" placeholder="Ej. 4a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d" class="w-full px-4 py-2.5 rounded-xl bg-studio-900 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              <p class="text-[11px] text-slate-400">Obtén tu Client ID en <span class="text-emerald-400">developer.spotify.com</span> (usa flujo PKCE sin Client Secret).</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider">Redirect URI actual (añádela en tu App de Spotify)</label>
+              <div class="flex gap-2">
+                <input id="spotifyRedirectUri" type="text" readonly class="w-full px-3 py-2.5 rounded-xl bg-studio-900/70 border border-white/10 text-xs font-mono text-slate-300" />
+                <button id="btnCopyRedirect" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
+                  Copiar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="spotifyPlaylistInput" class="block text-xs font-bold text-slate-300 uppercase tracking-wider">O pega el enlace / ID de una Playlist de Spotify (Opcional)</label>
+            <input id="spotifyPlaylistInput" type="text" placeholder="https://open.spotify.com/playlist/... (Si lo dejas vacío, buscará por Género y Año)" class="w-full px-4 py-2.5 rounded-xl bg-studio-900 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-2.5">
+              <button id="btnConnectSpotify" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition flex items-center gap-2 shadow-lg shadow-emerald-500/20">
+                <span>🟢</span> Conectar con Spotify Premium
+              </button>
+              <button id="btnDisconnectSpotify" class="hidden px-3.5 py-2.5 rounded-xl glass-soft hover:bg-rose-500/20 text-rose-300 font-bold text-xs transition">
+                Desconectar
+              </button>
+            </div>
+            <div id="spotifyStatusText" class="text-xs font-semibold text-slate-400 flex items-center gap-2">
+              <span id="spotifyStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+              <span id="spotifyStatusLabel">Desconectado</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección B: Filtros de Género y Año -->
+      <section class="glass rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-sm font-bold">2</span>
+            Género y Año
+          </h2>
+          <span class="text-xs text-slate-400">Aplica a Spotify (sin playlist) y Modo Demo</span>
+        </div>
+
+        <!-- Chips de Género -->
+        <div class="mb-5">
+          <p class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2.5">Géneros musicales</p>
+          <div id="genreChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Selector de Año -->
+        <div class="space-y-3">
+          <p class="text-xs font-bold text-slate-300 uppercase tracking-wider">Rango de años / Décadas</p>
+          <div id="decadeButtons" class="flex flex-wrap gap-2"></div>
+
+          <div class="grid grid-cols-2 sm:max-w-md gap-3 pt-1">
+            <div>
+              <label for="yearFrom" class="block text-[11px] font-semibold text-slate-400 mb-1">Desde año</label>
+              <input id="yearFrom" type="number" min="1950" max="2026" value="1970" class="w-full px-3.5 py-2 rounded-xl bg-studio-900 border border-white/10 text-sm font-bold text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label for="yearTo" class="block text-[11px] font-semibold text-slate-400 mb-1">Hasta año</label>
+              <input id="yearTo" type="number" min="1950" max="2026" value="2026" class="w-full px-3.5 py-2 rounded-xl bg-studio-900 border border-white/10 text-sm font-bold text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección C: Equipos y Reglas -->
+      <section class="glass rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-300 flex items-center justify-center text-sm font-bold">3</span>
+            Equipos y Reglas
+          </h2>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-xs font-bold">
+              5 canciones por equipo
+            </span>
+            <span id="totalRoundsBadge" class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-xs font-bold">
+              10 rondas en total
+            </span>
+          </div>
+        </div>
+
+        <!-- Número de equipos -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <p class="text-sm text-slate-300">Los turnos se alternan entre equipos para mantener el ritmo.</p>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-400 uppercase">Equipos:</span>
+            <button id="btnRemoveTeam" class="w-9 h-9 rounded-xl glass-soft hover:bg-white/15 font-bold text-lg flex items-center justify-center transition">−</button>
+            <span id="teamCountDisplay" class="w-8 text-center font-black text-lg text-white">2</span>
+            <button id="btnAddTeam" class="w-9 h-9 rounded-xl glass-soft hover:bg-white/15 font-bold text-lg flex items-center justify-center transition">+</button>
+          </div>
+        </div>
+
+        <!-- Lista de equipos editables -->
+        <div id="teamsEditor" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5"></div>
+
+        <!-- Opciones avanzadas colapsables -->
+        <details class="rounded-2xl bg-studio-900/60 border border-white/10 overflow-hidden">
+          <summary class="px-4 py-3 cursor-pointer text-sm font-bold text-slate-200 flex items-center justify-between select-none hover:bg-white/5 transition">
+            <span>⚙ Opciones avanzadas de partida</span>
+            <span class="text-xs text-slate-400">Clic para desplegar</span>
+          </summary>
+          <div class="p-4 pt-2 border-t border-white/5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="space-y-1.5">
+              <label for="optStartMode" class="block text-xs font-bold text-slate-300 uppercase">Punto de inicio de cada canción</label>
+              <select id="optStartMode" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400">
+                <option value="smart" selected>Inteligente (~0:35 para evitar intros largos)</option>
+                <option value="random">Aleatorio (20% - 45% de la canción)</option>
+                <option value="zero">Desde el inicio (0:00)</option>
+              </select>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input id="optHalfPoint" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400" />
+                <span class="text-slate-200">Permitir medio punto (+0.5 por solo artista o solo título)</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input id="optSfx" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400" />
+                <span class="text-slate-200">Efectos de sonido (tic-tac últimos 3s, revelación, acierto)</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input id="optSaveState" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400" />
+                <span class="text-slate-200">Guardar progreso en localStorage automáticamente</span>
+              </label>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Botón Iniciar Partida -->
+      <div class="flex flex-col items-center pt-2 pb-8">
+        <button id="btnStartGame" class="btn-neon-primary w-full sm:w-auto min-w-[290px] px-10 py-4 rounded-2xl text-white font-black text-lg tracking-wide flex items-center justify-center gap-2.5">
+          <span>▶</span> INICIAR PARTIDA
+        </button>
+        <p id="startHelperText" class="text-xs text-slate-400 mt-2.5 text-center">
+          Se prepararán 10 canciones únicas (5 por equipo).
+        </p>
+      </div>
+    </main>
+
+    <!-- ==================== VISTA 2: JUEGO ACTIVO ==================== -->
+    <main id="gameView" class="hidden space-y-5">
+
+      <!-- Barra de Marcador en vivo -->
+      <section class="glass rounded-3xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="roundProgressBadge" class="px-3 py-1 rounded-full bg-white/10 text-xs font-extrabold text-cyan-300">
+              Ronda 1 de 10
+            </span>
+            <span id="tiebreakerBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold">
+              ⚡ DESEMPATE — MUERTE SÚBITA
+            </span>
+          </div>
+          <button id="btnOpenEditScores" class="px-3 py-1.5 rounded-xl glass-soft hover:bg-white/15 text-xs font-bold text-slate-200 transition flex items-center gap-1.5">
+            <span>↩</span> Deshacer / Editar puntos
+          </button>
+        </div>
+
+        <div id="scoreboardGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      </section>
+
+      <!-- Escenario Principal de Ronda -->
+      <section class="glass rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+        <!-- Banner de Equipo en Turno -->
+        <div id="turnBanner" class="rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-3 border transition-all duration-300">
+          <div class="flex items-center gap-3">
+            <div id="turnColorDot" class="w-4 h-10 rounded-full"></div>
+            <div>
+              <p class="text-[11px] uppercase tracking-widest font-bold text-slate-300">Turno actual</p>
+              <h2 id="turnTeamName" class="text-xl sm:text-2xl font-black text-white leading-tight">Equipo 1</h2>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="turnSongCounter" class="inline-block px-3.5 py-1.5 rounded-xl bg-black/30 font-extrabold text-xs sm:text-sm text-white">
+              Canción 1 de 5
+            </span>
+          </div>
+        </div>
+
+        <!-- SUB-ESTADO A: LISTO PARA EL TURNO -->
+        <div id="phaseReady" class="py-8 sm:py-12 flex flex-col items-center text-center space-y-6">
+          <div class="w-28 h-28 rounded-full vinyl-disc flex items-center justify-center">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center text-xl font-black text-slate-950">?</div>
+          </div>
+          <div class="space-y-1 max-w-md">
+            <h3 class="text-2xl sm:text-3xl font-black text-white">¿Listos para escuchar?</h3>
+            <p class="text-sm text-slate-300">
+              Al pulsar reproducir, la canción sonará por <strong>10 segundos exactos</strong>. Después se revelará y seguirá sonando 30 segundos más.
+            </p>
+          </div>
+          <button id="btnPlayRound" class="btn-neon-primary px-8 sm:px-10 py-4 rounded-2xl text-white font-black text-lg flex items-center gap-3">
+            <span>▶</span> Reproducir canción (10s)
+          </button>
+        </div>
+
+        <!-- SUB-ESTADO B: FASE 1 — ADIVINAR (10 SEGUNDOS) -->
+        <div id="phaseGuess" class="hidden py-4 flex flex-col items-center text-center space-y-6">
+          <div class="flex flex-col md:flex-row items-center justify-center gap-8 w-full">
+            <!-- Vinilo + Portada oculta con blur -->
+            <div class="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
+              <div id="guessVinyl" class="w-full h-full rounded-full vinyl-disc vinyl-spin flex items-center justify-center">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden relative border-2 border-white/20 flex items-center justify-center bg-gradient-to-tr from-violet-600/70 to-cyan-500/70">
+                  <div class="absolute inset-0 backdrop-blur-xl bg-black/45"></div>
+                  <span class="relative z-10 text-4xl font-black text-white drop-shadow">?</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cronómetro circular gigante de 10s -->
+            <div class="flex flex-col items-center space-y-3">
+              <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.1)" stroke-width="9" fill="none"></circle>
+                  <circle id="guessCircleProgress" cx="60" cy="60" r="52" stroke="url(#gradGuess)" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+                  <defs>
+                    <linearGradient id="gradGuess" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#22d3ee" />
+                      <stop offset="100%" stop-color="#f43f5e" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="guessTimerText" class="text-5xl font-black tabular-nums text-white">10</span>
+                  <span class="text-[11px] uppercase tracking-widest text-cyan-300 font-bold">Adivina</span>
+                </div>
+              </div>
+              <!-- Barra lineal complementaria -->
+              <div class="w-56 h-2 rounded-full bg-white/10 overflow-hidden">
+                <div id="guessBarProgress" class="h-full bg-gradient-to-r from-cyan-400 via-violet-500 to-pink-500 transition-all duration-100" style="width:100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <p class="text-lg font-extrabold tracking-widest uppercase text-slate-300">??? — ???</p>
+            <p class="text-xs text-slate-400">Escucha con atención...</p>
+          </div>
+
+          <!-- Botones de Fase 1 -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button id="btnRevealEarly" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition shadow-lg shadow-amber-500/25">
+              ⚡ ¡Ya la sabemos! Revelar antes
+            </button>
+            <button id="btnSkipSong" class="px-4 py-3.5 rounded-2xl glass-soft hover:bg-white/15 text-slate-300 font-bold text-xs sm:text-sm transition">
+              ⏭ Anular y cambiar canción
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-ESTADO C: FASE 2 — REVELACIÓN + 30 SEGUNDOS + PUNTUACIÓN -->
+        <div id="phaseReveal" class="hidden space-y-6 animate-pop">
+          <!-- Tarjeta de Canción Revelada -->
+          <div class="rounded-3xl bg-gradient-to-br from-white/[0.07] to-white/[0.02] border border-white/15 p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6">
+            <!-- Portada real o arte generado -->
+            <div class="relative shrink-0">
+              <div id="revealArtworkWrap" class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-studio-800 flex items-center justify-center">
+                <img id="revealCoverImg" src="" alt="Portada" class="w-full h-full object-cover hidden" />
+                <div id="revealGeneratedArt" class="w-full h-full flex flex-col items-center justify-center p-3 text-center"></div>
+              </div>
+              <span id="revealYearBadge" class="absolute -bottom-2.5 -right-2.5 px-3 py-1 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs shadow-lg">
+                2020
+              </span>
+            </div>
+
+            <!-- Info + Controles de los 30s -->
+            <div class="flex-1 text-center md:text-left space-y-3 w-full">
+              <div>
+                <span id="revealGenreTag" class="inline-block px-2.5 py-0.5 rounded-md bg-violet-500/25 text-violet-200 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                  Pop
+                </span>
+                <h3 id="revealTitle" class="text-2xl sm:text-3xl font-black text-white leading-tight">Título de la canción</h3>
+                <p id="revealArtist" class="text-base sm:text-lg font-semibold text-cyan-300 mt-0.5">Artista</p>
+              </div>
+
+              <!-- Reproductor 30s -->
+              <div class="rounded-2xl bg-black/30 border border-white/10 p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-emerald-300 flex items-center gap-1.5">
+                    <span id="celebrationPulse" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="celebrationStatusLabel">Reproduciendo celebración (30s)</span>
+                  </span>
+                  <span id="revealTimerText" class="font-black text-base tabular-nums text-white">30s</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div id="revealBarProgress" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-150" style="width:100%"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button id="btnTogglePause30" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
+                    ⏸ Pausar
+                  </button>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">🔊</span>
+                    <input id="volumeSlider" type="range" min="0" max="100" value="85" class="w-28 sm:w-36 cursor-pointer" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel de Puntuación del Anfitrión -->
+          <div class="space-y-4">
+            <p id="scoringPrompt" class="text-center text-sm font-bold text-slate-300">
+              ¿Adivinó <span id="scoringTeamLabel" class="text-white">Equipo 1</span>? Asigna los puntos:
+            </p>
+
+            <div id="scoringButtons" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button data-score-val="1" class="score-action-btn px-5 py-4 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100 font-black text-base transition flex items-center justify-center gap-2">
+                <span>✅</span> ¡Adivinó! (+1 pt)
+              </button>
+              <button id="btnHalfPoint" data-score-val="0.5" class="score-action-btn px-5 py-4 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-100 font-black text-base transition flex items-center justify-center gap-2">
+                <span>🟡</span> Medio punto (+0.5 pt)
+              </button>
+              <button data-score-val="0" class="score-action-btn px-5 py-4 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-100 font-black text-base transition flex items-center justify-center gap-2">
+                <span>❌</span> Falló (0 pts)
+              </button>
+            </div>
+
+            <!-- Confirmación + Botón Siguiente Turno -->
+            <div id="nextTurnArea" class="hidden pt-2 flex flex-col items-center gap-3 animate-pop">
+              <div id="awardedFeedback" class="px-4 py-2 rounded-xl bg-white/10 text-sm font-bold text-cyan-200">
+                Punto asignado. Pueden seguir cantando o avanzar cuando quieran.
+              </div>
+              <button id="btnNextTurn" class="btn-neon-primary w-full sm:w-auto min-w-[260px] px-8 py-4 rounded-2xl text-white font-black text-lg">
+                Siguiente turno ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VISTA 3: PODIO Y FIN DE PARTIDA ==================== -->
+    <main id="podiumView" class="hidden space-y-6 animate-pop">
+      <section class="glass rounded-3xl p-6 sm:p-10 text-center space-y-6">
+        <div>
+          <span id="podiumCrown" class="text-5xl inline-block mb-2">🏆</span>
+          <h2 id="podiumHeadline" class="text-3xl sm:text-4xl font-black bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 bg-clip-text text-transparent">
+            ¡Fin de la partida!
+          </h2>
+          <p id="podiumSubline" class="text-slate-300 text-sm sm:text-base mt-1"></p>
+        </div>
+
+        <!-- Alerta de Empate + Muerte Súbita -->
+        <div id="tieAlertBox" class="hidden max-w-xl mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/50 p-5 space-y-3">
+          <p class="font-black text-amber-200 text-lg">⚡ ¡EMPATE EN EL PRIMER LUGAR!</p>
+          <p id="tieTeamsDesc" class="text-sm text-amber-100/90"></p>
+          <button id="btnStartTiebreaker" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base transition shadow-lg shadow-amber-500/30">
+            ⚡ Ronda de Desempate (Muerte Súbita)
+          </button>
+        </div>
+
+        <!-- Ranking Ordenado -->
+        <div id="podiumRanking" class="max-w-2xl mx-auto space-y-3 text-left"></div>
+
+        <!-- Botones finales -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <button id="btnRematch" class="btn-neon-primary px-7 py-3.5 rounded-2xl text-white font-black text-base">
+            🔁 Revancha con mismos equipos
+          </button>
+          <button id="btnNewGame" class="px-7 py-3.5 rounded-2xl glass-soft hover:bg-white/15 text-white font-bold text-base transition">
+            ⚙ Nueva partida
+          </button>
+        </div>
+      </section>
+
+      <!-- Desglose colapsable de canciones jugadas -->
+      <section class="glass rounded-3xl overflow-hidden">
+        <details>
+          <summary class="px-6 py-4 cursor-pointer font-extrabold text-base flex items-center justify-between hover:bg-white/5 transition select-none">
+            <span>📜 Desglose de todas las canciones jugadas</span>
+            <span id="historyCountBadge" class="text-xs font-bold text-cyan-300">0 canciones</span>
+          </summary>
+          <div id="historyList" class="p-4 pt-0 space-y-2 max-h-96 overflow-y-auto"></div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: EDITAR / DESHACER PUNTOS ==================== -->
+  <div id="editScoresModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 space-y-5 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">↩ Deshacer / Editar puntos</h3>
+        <button id="btnCloseEditModal" class="w-8 h-8 rounded-lg glass-soft hover:bg-white/15 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div id="undoLastWrap" class="hidden rounded-2xl bg-cyan-500/10 border border-cyan-400/30 p-3.5 flex items-center justify-between gap-3">
+        <div class="text-xs text-cyan-100">
+          <p class="font-bold">Última acción registrada:</p>
+          <p id="undoLastDesc" class="text-cyan-200/80 mt-0.5"></p>
+        </div>
+        <button id="btnUndoLast" class="shrink-0 px-3 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs transition">
+          Deshacer
+        </button>
+      </div>
+
+      <div id="manualScoreRows" class="space-y-2.5"></div>
+
+      <div class="flex justify-end">
+        <button id="btnDoneEditScores" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT PRINCIPAL ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * CONSTANTES Y CATÁLOGOS
+       * ========================================================================= */
+      const STORAGE_KEY_STATE = 'beat10_saved_game_v1';
+      const STORAGE_KEY_SPOTIFY_CID = 'beat10_spotify_client_id';
+      const STORAGE_KEY_SPOTIFY_TOKEN = 'beat10_spotify_token_v1';
+      const STORAGE_KEY_SPOTIFY_VERIFIER = 'beat10_spotify_pkce_verifier';
+      const SONGS_PER_TEAM = 5;
+      const GUESS_SECONDS = 10;
+      const CELEBRATION_SECONDS = 30;
+
+      const TEAM_PALETTE = [
+        { name: 'Cian', hex: '#22d3ee', bg: 'rgba(34,211,238,0.16)', border: 'rgba(34,211,238,0.5)' },
+        { name: 'Rosa', hex: '#f43f5e', bg: 'rgba(244,63,94,0.16)', border: 'rgba(244,63,94,0.5)' },
+        { name: 'Violeta', hex: '#a855f7', bg: 'rgba(168,85,247,0.16)', border: 'rgba(168,85,247,0.5)' },
+        { name: 'Esmeralda', hex: '#10b981', bg: 'rgba(16,185,129,0.16)', border: 'rgba(16,185,129,0.5)' },
+        { name: 'Ámbar', hex: '#f59e0b', bg: 'rgba(245,158,11,0.16)', border: 'rgba(245,158,11,0.5)' },
+        { name: 'Azul', hex: '#3b82f6', bg: 'rgba(59,130,246,0.16)', border: 'rgba(59,130,246,0.5)' }
+      ];
+
+      const GENRES = [
+        { id: 'all', label: 'Todos', query: '' },
+        { id: 'pop', label: 'Pop', query: 'genre:pop' },
+        { id: 'rock', label: 'Rock', query: 'genre:rock' },
+        { id: 'reggaeton', label: 'Reggaetón / Urbano', query: 'genre:reggaeton OR genre:urbano' },
+        { id: 'regional', label: 'Regional Mexicano', query: 'genre:"regional mexican" OR genre:mariachi OR genre:banda' },
+        { id: 'electronica', label: 'Electrónica', query: 'genre:electronic OR genre:edm' },
+        { id: 'hiphop', label: 'Hip-Hop', query: 'genre:"hip-hop" OR genre:rap' },
+        { id: 'baladas', label: 'Baladas / Latín', query: 'genre:latin OR genre:"latin pop"' },
+        { id: 'metal', label: 'Metal', query: 'genre:metal' },
+        { id: 'cumbia', label: 'Cumbia / Salsa', query: 'genre:cumbia OR genre:salsa' },
+        { id: 'clasicos', label: 'Clásicos 80s-90s', query: 'genre:classic OR genre:synth-pop' },
+        { id: 'cine', label: 'Cine & Videojuegos', query: 'genre:soundtrack OR genre:"video game music"' }
+      ];
+
+      const DECADES = [
+        { id: 'all', label: 'Todos', from: 1970, to: 2026 },
+        { id: '70s', label: '70s', from: 1970, to: 1979 },
+        { id: '80s', label: '80s', from: 1980, to: 1989 },
+        { id: '90s', label: '90s', from: 1990, to: 1999 },
+        { id: '2000s', label: '2000s', from: 2000, to: 2009 },
+        { id: '2010s', label: '2010s', from: 2010, to: 2019 },
+        { id: '2020s', label: '2020s', from: 2020, to: 2026 }
+      ];
+
+      /* =========================================================================
+       * 16 MELODÍAS DEMO (WEB AUDIO API SINTETIZADOR POLIFÓNICO)
+       * Notas en formato MIDI, tempo BPM, estilo de bajo y ritmo.
+       * ========================================================================= */
+      const DEMO_TRACKS = [
+        {
+          id: 'demo-1', title: 'Himno a la Alegría (Synth Remix)', artist: 'Ludwig van Beethoven', year: 1972,
+          genres: ['clasicos', 'cine'], genreLabel: 'Clásica / Synth', bpm: 120, wave: 'triangle', bassWave: 'sine',
+          notes: [64,64,65,67, 67,65,64,62, 60,60,62,64, 64,62,62,0, 64,64,65,67, 67,65,64,62, 60,60,62,64, 62,60,60,0],
+          bass: [48,48,43,43, 48,48,43,43, 48,48,43,43, 48,43,48,48]
+        },
+        {
+          id: 'demo-2', title: 'Aventura 8-Bit en el Reino', artist: 'Clásico Arcade', year: 1985,
+          genres: ['cine', 'clasicos'], genreLabel: 'Videojuegos', bpm: 148, wave: 'square', bassWave: 'triangle',
+          notes: [76,76,0,76, 0,72,76,0, 79,0,0,0, 67,0,0,0, 72,0,0,67, 0,0,64,0, 0,69,0,71, 0,70,69,0],
+          bass: [48,55,48,55, 43,50,43,50, 48,52,55,52, 45,48,50,43]
+        },
+        {
+          id: 'demo-3', title: 'Bloques que Caen (Korobeiniki)', artist: 'Tetris Theme', year: 1989,
+          genres: ['cine', 'electronica'], genreLabel: 'Videojuegos', bpm: 140, wave: 'square', bassWave: 'sawtooth',
+          notes: [76,71,72,74, 72,71,69,69, 72,76,74,72, 71,71,72,74, 76,72,69,69, 0,74,77,81, 79,77,76,72, 76,74,72,71],
+          bass: [45,52,45,52, 40,47,40,47, 45,52,45,52, 40,47,45,45]
+        },
+        {
+          id: 'demo-4', title: 'Noche de Neón 1984', artist: 'Synthwave Collective', year: 1984,
+          genres: ['pop', 'clasicos', 'electronica'], genreLabel: 'Pop 80s', bpm: 118, wave: 'sawtooth', bassWave: 'sawtooth',
+          notes: [69,72,76,72, 69,72,76,79, 77,76,74,72, 71,74,76,71, 69,72,76,81, 79,76,74,72, 74,72,71,69, 69,0,64,0],
+          bass: [45,45,45,45, 41,41,41,41, 48,48,48,48, 43,43,43,43]
+        },
+        {
+          id: 'demo-5', title: 'Riff de Estadio Clásico', artist: 'Electric Legends', year: 1978,
+          genres: ['rock', 'clasicos'], genreLabel: 'Rock 70s', bpm: 126, wave: 'sawtooth', bassWave: 'triangle',
+          notes: [64,67,69,0, 64,67,70,69, 64,67,69,67, 64,0,62,64, 67,69,71,0, 71,69,67,64, 62,64,67,64, 64,0,0,0],
+          bass: [40,40,43,45, 40,40,46,45, 40,40,43,45, 43,40,38,40]
+        },
+        {
+          id: 'demo-6', title: 'Brisa Tropical de Cumbia', artist: 'Sonora Digital', year: 1994,
+          genres: ['cumbia', 'baladas'], genreLabel: 'Cumbia', bpm: 106, wave: 'triangle', bassWave: 'sine',
+          notes: [69,72,76,72, 74,71,67,71, 69,72,76,79, 76,74,72,71, 69,0,72,76, 74,0,71,74, 72,71,69,67, 69,0,0,0],
+          bass: [45,52,48,52, 43,50,47,50, 45,52,48,52, 43,47,45,45]
+        },
+        {
+          id: 'demo-7', title: 'Pulso Urbano 2022', artist: 'Ritmo Latino', year: 2022,
+          genres: ['reggaeton', 'pop'], genreLabel: 'Reggaetón', bpm: 96, wave: 'sine', bassWave: 'triangle',
+          notes: [65,69,72,69, 65,69,72,74, 72,69,67,65, 67,69,67,65, 69,72,74,72, 69,72,74,77, 76,74,72,69, 65,0,0,0],
+          bass: [41,41,45,41, 48,48,43,48, 45,45,48,45, 43,43,41,41]
+        },
+        {
+          id: 'demo-8', title: 'Balada Bajo la Lluvia', artist: 'Corazón Acústico', year: 1998,
+          genres: ['baladas', 'pop'], genreLabel: 'Balada 90s', bpm: 86, wave: 'sine', bassWave: 'sine',
+          notes: [60,64,67,72, 71,67,64,67, 69,72,76,72, 74,71,67,0, 65,69,72,69, 64,67,72,67, 62,65,69,67, 60,0,0,0],
+          bass: [48,48,43,43, 45,45,43,43, 41,41,48,48, 38,43,48,48]
+        },
+        {
+          id: 'demo-9', title: 'Marcha Galáctica Épica', artist: 'Orquesta Cine', year: 1980,
+          genres: ['cine', 'clasicos'], genreLabel: 'Cine', bpm: 108, wave: 'sawtooth', bassWave: 'sawtooth',
+          notes: [67,67,67,63, 70,67,63,70, 67,0,74,74, 74,75,70,66, 63,70,67,0, 79,67,67,79, 78,77,76,75, 76,0,68,73],
+          bass: [43,43,39,46, 43,39,46,43, 43,43,39,42, 39,46,43,43]
+        },
+        {
+          id: 'demo-10', title: 'Tormenta de Acero', artist: 'Iron Pulse', year: 2004,
+          genres: ['metal', 'rock'], genreLabel: 'Metal 2000s', bpm: 152, wave: 'sawtooth', bassWave: 'sawtooth',
+          notes: [64,64,67,64, 70,69,67,64, 62,62,65,62, 67,65,64,62, 64,67,71,72, 71,67,64,62, 64,64,62,64, 64,0,0,0],
+          bass: [40,40,40,43, 46,45,43,40, 38,38,38,41, 43,41,40,38]
+        },
+        {
+          id: 'demo-11', title: 'Beat Callejero 90s', artist: 'MC Golden Era', year: 1995,
+          genres: ['hiphop', 'clasicos'], genreLabel: 'Hip-Hop 90s', bpm: 92, wave: 'triangle', bassWave: 'sine',
+          notes: [62,65,69,0, 67,65,62,0, 60,64,67,0, 65,64,62,0, 69,72,74,0, 72,69,67,0, 65,67,69,67, 62,0,0,0],
+          bass: [38,38,41,38, 36,36,40,36, 38,38,45,43, 41,40,38,38]
+        },
+        {
+          id: 'demo-12', title: 'Festival Electrónico 2015', artist: 'DJ Horizon', year: 2015,
+          genres: ['electronica', 'pop'], genreLabel: 'Electrónica 2010s', bpm: 128, wave: 'sawtooth', bassWave: 'triangle',
+          notes: [72,72,76,79, 76,72,74,74, 77,81,77,74, 72,76,79,84, 83,79,76,74, 72,74,76,79, 81,79,76,74, 72,0,72,0],
+          bass: [48,48,48,48, 41,41,41,41, 45,45,45,45, 43,43,43,43]
+        },
+        {
+          id: 'demo-13', title: 'Vals Norteño de Fiesta', artist: 'Los del Valle', year: 2008,
+          genres: ['regional', 'baladas'], genreLabel: 'Regional Mexicano', bpm: 114, wave: 'triangle', bassWave: 'sine',
+          notes: [67,71,74,71, 76,74,71,67, 69,72,76,72, 74,71,67,0, 71,74,79,74, 76,72,69,72, 74,71,69,67, 67,0,0,0],
+          bass: [43,50,43,50, 48,55,48,55, 45,52,45,52, 50,43,43,43]
+        },
+        {
+          id: 'demo-14', title: 'Pop Radiante 2024', artist: 'Nova Star', year: 2024,
+          genres: ['pop', 'electronica'], genreLabel: 'Pop 2020s', bpm: 122, wave: 'triangle', bassWave: 'sine',
+          notes: [74,76,78,81, 78,76,74,71, 74,76,78,83, 81,78,76,74, 71,74,76,78, 76,74,71,69, 71,74,76,74, 74,0,0,0],
+          bass: [50,50,47,47, 45,45,43,43, 50,50,47,47, 45,45,50,50]
+        },
+        {
+          id: 'demo-15', title: 'Alternativo de los 2000', artist: 'Garage Echo', year: 2003,
+          genres: ['rock', 'pop'], genreLabel: 'Rock 2000s', bpm: 132, wave: 'sawtooth', bassWave: 'triangle',
+          notes: [69,69,72,74, 76,74,72,69, 67,67,71,72, 74,72,71,67, 65,65,69,72, 74,72,69,65, 64,67,71,67, 69,0,0,0],
+          bass: [45,45,45,45, 43,43,43,43, 41,41,41,41, 40,40,45,45]
+        },
+        {
+          id: 'demo-16', title: 'Salsa de Medianoche', artist: 'Orquesta Caribe', year: 1991,
+          genres: ['cumbia', 'baladas'], genreLabel: 'Salsa 90s', bpm: 112, wave: 'triangle', bassWave: 'sine',
+          notes: [72,76,79,76, 77,74,71,74, 72,76,79,81, 79,77,76,74, 72,74,76,79, 77,76,74,71, 72,71,69,67, 72,0,0,0],
+          bass: [48,55,52,55, 43,50,47,50, 48,55,52,55, 43,47,48,48]
+        }
+      ];
+
+      /* =========================================================================
+       * ESTADO DE LA APLICACIÓN
+       * ========================================================================= */
+      const appState = {
+        source: 'demo', // 'demo' | 'mp3' | 'spotify'
+        selectedGenres: ['all'],
+        yearFrom: 1970,
+        yearTo: 2026,
+        activeDecade: 'all',
+        teams: [
+          { id: 1, name: 'Equipo 1', color: TEAM_PALETTE[0], score: 0, songsPlayed: 0 },
+          { id: 2, name: 'Equipo 2', color: TEAM_PALETTE[1], score: 0, songsPlayed: 0 }
+        ],
+        options: {
+          startMode: 'smart', // 'smart' | 'random' | 'zero'
+          allowHalfPoint: true,
+          sfxEnabled: true,
+          saveState: true
+        },
+        // Fuentes de audio
+        mp3Files: [], // { id, title, artist, url, file, year, genreLabel }
+        spotify: {
+          clientId: localStorage.getItem(STORAGE_KEY_SPOTIFY_CID) || '',
+          accessToken: null,
+          expiresAt: 0,
+          player: null,
+          deviceId: null,
+          connected: false,
+          sdkLoaded: false
+        },
+        // Estado de partida activa
+        game: {
+          active: false,
+          isTiebreaker: false,
+          tiebreakerTeamIndices: [],
+          turnOrder: [], // índices de equipos en orden alternado
+          currentTurnIdx: 0,
+          songPool: [],
+          usedTrackIds: [],
+          currentTrack: null,
+          phase: 'ready', // 'ready' | 'guess' | 'reveal' | 'podium'
+          scoreAssigned: false,
+          lastAwarded: null, // { teamIdx, delta, historyIndex }
+          history: [], // { teamName, teamColor, trackTitle, trackArtist, trackYear, points, isTiebreaker }
+          volume: 0.85,
+          isPaused30: false
+        }
+      };
+
+      /* =========================================================================
+       * GESTOR CENTRAL DE TEMPORIZADORES Y AUDIO (NUNCA SE ENCIMAN)
+       * ========================================================================= */
+      const timers = {
+        guessInterval: null,
+        revealInterval: null,
+        fadeInterval: null,
+        demoScheduler: null,
+        confettiRaf: null
+      };
+
+      function clearAllTimers() {
+        if (timers.guessInterval) { clearInterval(timers.guessInterval); timers.guessInterval = null; }
+        if (timers.revealInterval) { clearInterval(timers.revealInterval); timers.revealInterval = null; }
+        if (timers.fadeInterval) { clearInterval(timers.fadeInterval); timers.fadeInterval = null; }
+        if (timers.demoScheduler) { clearInterval(timers.demoScheduler); timers.demoScheduler = null; }
+      }
+
+      // Contexto Web Audio para SFX y Modo Demo
+      let audioCtx = null;
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      // Efectos de sonido sintetizados
+      const sfx = {
+        tick() {
+          if (!appState.options.sfxEnabled) return;
+          try {
+            const ctx = getAudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(980, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.06);
+            gain.gain.setValueAtTime(0.16, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.08);
+          } catch (_) {}
+        },
+        reveal() {
+          if (!appState.options.sfxEnabled) return;
+          try {
+            const ctx = getAudioContext();
+            [523.25, 659.25, 783.99].forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              const t = ctx.currentTime + i * 0.06;
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.14, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+              osc.connect(gain).connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.36);
+            });
+          } catch (_) {}
+        },
+        correct() {
+          if (!appState.options.sfxEnabled) return;
+          try {
+            const ctx = getAudioContext();
+            [587.33, 880, 1174.66].forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              const t = ctx.currentTime + i * 0.07;
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.18, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+              osc.connect(gain).connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.32);
+            });
+          } catch (_) {}
+        },
+        wrong() {
+          if (!appState.options.sfxEnabled) return;
+          try {
+            const ctx = getAudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(140, ctx.currentTime + 0.28);
+            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.32);
+          } catch (_) {}
+        }
+      };
+
+      // Reproductor unificado (Demo WebAudio + HTMLAudioElement MP3 + Spotify SDK)
+      const htmlAudio = new Audio();
+      htmlAudio.preload = 'auto';
+
+      const demoSynth = {
+        masterGain: null,
+        step: 0,
+        track: null,
+        paused: false,
+        start(track, startOffsetSteps = 0) {
+          this.stop();
+          const ctx = getAudioContext();
+          this.masterGain = ctx.createGain();
+          this.masterGain.gain.setValueAtTime(appState.game.volume * 0.42, ctx.currentTime);
+          this.masterGain.connect(ctx.destination);
+          this.track = track;
+          this.step = startOffsetSteps % track.notes.length;
+          this.paused = false;
+
+          const stepMs = (60 / track.bpm / 2) * 1000; // corcheas
+          const playStep = () => {
+            if (this.paused || !this.track || !this.masterGain) return;
+            const now = ctx.currentTime;
+            const idx = this.step % this.track.notes.length;
+            const note = this.track.notes[idx];
+            const bassNote = this.track.bass[Math.floor(idx / 2) % this.track.bass.length];
+
+            // Melodía principal
+            if (note > 0) {
+              const freq = 440 * Math.pow(2, (note - 69) / 12);
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = this.track.wave || 'triangle';
+              osc.frequency.setValueAtTime(freq, now);
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(0.32, now + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, now + (stepMs / 1000) * 0.92);
+              osc.connect(g).connect(this.masterGain);
+              osc.start(now);
+              osc.stop(now + (stepMs / 1000));
+            }
+
+            // Bajo suave cada 2 pasos
+            if (idx % 2 === 0 && bassNote > 0) {
+              const bFreq = 440 * Math.pow(2, (bassNote - 69) / 12);
+              const bOsc = ctx.createOscillator();
+              const bG = ctx.createGain();
+              bOsc.type = this.track.bassWave || 'sine';
+              bOsc.frequency.setValueAtTime(bFreq, now);
+              bG.gain.setValueAtTime(0.24, now);
+              bG.gain.exponentialRampToValueAtTime(0.001, now + (stepMs / 1000) * 1.8);
+              bOsc.connect(bG).connect(this.masterGain);
+              bOsc.start(now);
+              bOsc.stop(now + (stepMs / 1000) * 1.9);
+            }
+
+            // Percusión ligera (bombo en tiempos fuertes, hi-hat en débiles)
+            if (idx % 4 === 0) {
+              const kOsc = ctx.createOscillator();
+              const kG = ctx.createGain();
+              kOsc.type = 'sine';
+              kOsc.frequency.setValueAtTime(125, now);
+              kOsc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+              kG.gain.setValueAtTime(0.3, now);
+              kG.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+              kOsc.connect(kG).connect(this.masterGain);
+              kOsc.start(now);
+              kOsc.stop(now + 0.12);
+            } else if (idx % 2 === 1) {
+              const hOsc = ctx.createOscillator();
+              const hG = ctx.createGain();
+              hOsc.type = 'square';
+              hOsc.frequency.setValueAtTime(3200, now);
+              hG.gain.setValueAtTime(0.025, now);
+              hG.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+              hOsc.connect(hG).connect(this.masterGain);
+              hOsc.start(now);
+              hOsc.stop(now + 0.035);
+            }
+
+            this.step++;
+          };
+
+          playStep();
+          timers.demoScheduler = setInterval(playStep, stepMs);
+        },
+        setVolume(vol) {
+          if (this.masterGain && audioCtx) {
+            this.masterGain.gain.setTargetAtTime(vol * 0.42, audioCtx.currentTime, 0.05);
+          }
+        },
+        pause() { this.paused = true; },
+        resume() { this.paused = false; },
+        stop() {
+          if (timers.demoScheduler) { clearInterval(timers.demoScheduler); timers.demoScheduler = null; }
+          if (this.masterGain) {
+            try { this.masterGain.disconnect(); } catch (_) {}
+            this.masterGain = null;
+          }
+          this.track = null;
+          this.paused = false;
+        }
+      };
+
+      const audioEngine = {
+        async stopAll() {
+          if (timers.fadeInterval) { clearInterval(timers.fadeInterval); timers.fadeInterval = null; }
+          demoSynth.stop();
+          try {
+            htmlAudio.pause();
+            htmlAudio.currentTime = 0;
+          } catch (_) {}
+          if (appState.spotify.player && appState.spotify.connected) {
+            try { await appState.spotify.player.pause(); } catch (_) {}
+          }
+        },
+
+        async playTrack(track) {
+          await this.stopAll();
+          const vol = appState.game.volume;
+
+          if (track.source === 'demo') {
+            let offsetSteps = 0;
+            if (appState.options.startMode === 'smart') offsetSteps = 8;
+            else if (appState.options.startMode === 'random') offsetSteps = Math.floor(Math.random() * 16);
+            demoSynth.start(track, offsetSteps);
+            return true;
+          }
+
+          if (track.source === 'mp3') {
+            return new Promise((resolve) => {
+              htmlAudio.src = track.url;
+              htmlAudio.volume = vol;
+              const onReady = () => {
+                htmlAudio.removeEventListener('loadedmetadata', onReady);
+                const dur = isFinite(htmlAudio.duration) ? htmlAudio.duration : 180;
+                let startSec = 0;
+                if (appState.options.startMode === 'smart') {
+                  startSec = dur > 75 ? 35 : Math.max(0, dur * 0.2);
+                } else if (appState.options.startMode === 'random') {
+                  const minS = dur * 0.2;
+                  const maxS = Math.max(minS, Math.min(dur * 0.45, dur - 45));
+                  startSec = minS + Math.random() * (maxS - minS);
+                }
+                try { htmlAudio.currentTime = Math.max(0, startSec); } catch (_) {}
+                htmlAudio.play().then(() => resolve(true)).catch(() => resolve(false));
+              };
+              htmlAudio.addEventListener('loadedmetadata', onReady, { once: true });
+              htmlAudio.load();
+            });
+          }
+
+          if (track.source === 'spotify') {
+            if (!appState.spotify.accessToken || !appState.spotify.deviceId) {
+              showToast('Spotify no está conectado o el reproductor no está listo.', 'error');
+              return false;
+            }
+            const durMs = track.durationMs || 180000;
+            let posMs = 0;
+            if (appState.options.startMode === 'smart') {
+              posMs = durMs > 80000 ? 35000 : Math.floor(durMs * 0.2);
+            } else if (appState.options.startMode === 'random') {
+              const minMs = durMs * 0.2;
+              const maxMs = Math.max(minMs, Math.min(durMs * 0.45, durMs - 45000));
+              posMs = Math.floor(minMs + Math.random() * (maxMs - minMs));
+            }
+            try {
+              await appState.spotify.player.setVolume(vol);
+              const res = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${appState.spotify.deviceId}`, {
+                method: 'PUT',
+                headers: {
+                  'Authorization': `Bearer ${appState.spotify.accessToken}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ uris: [track.uri], position_ms: posMs })
+              });
+              if (!res.ok) {
+                showToast('Error al reproducir en Spotify. Verifica tu cuenta Premium.', 'error');
+                return false;
+              }
+              return true;
+            } catch (err) {
+              showToast('No se pudo comunicar con Spotify.', 'error');
+              return false;
+            }
+          }
+          return false;
+        },
+
+        async setVolume(vol) {
+          appState.game.volume = vol;
+          demoSynth.setVolume(vol);
+          htmlAudio.volume = vol;
+          if (appState.spotify.player && appState.spotify.connected) {
+            try { await appState.spotify.player.setVolume(vol); } catch (_) {}
+          }
+        },
+
+        async pause() {
+          demoSynth.pause();
+          try { htmlAudio.pause(); } catch (_) {}
+          if (appState.spotify.player && appState.spotify.connected) {
+            try { await appState.spotify.player.pause(); } catch (_) {}
+          }
+        },
+
+        async resume() {
+          const track = appState.game.currentTrack;
+          if (!track) return;
+          if (track.source === 'demo') demoSynth.resume();
+          else if (track.source === 'mp3') { try { await htmlAudio.play(); } catch (_) {} }
+          else if (track.source === 'spotify' && appState.spotify.player) {
+            try { await appState.spotify.player.resume(); } catch (_) {}
+          }
+        },
+
+        fadeOutAndStop(durationMs = 1400) {
+          if (timers.fadeInterval) clearInterval(timers.fadeInterval);
+          const steps = 14;
+          const stepMs = durationMs / steps;
+          const startVol = appState.game.volume;
+          let currentStep = 0;
+
+          timers.fadeInterval = setInterval(async () => {
+            currentStep++;
+            const factor = Math.max(0, 1 - currentStep / steps);
+            const v = startVol * factor;
+            demoSynth.setVolume(v);
+            htmlAudio.volume = v;
+            if (appState.spotify.player && appState.spotify.connected) {
+              try { appState.spotify.player.setVolume(v); } catch (_) {}
+            }
+            if (currentStep >= steps) {
+              clearInterval(timers.fadeInterval);
+              timers.fadeInterval = null;
+              await this.stopAll();
+              // Restaurar volumen lógico para la siguiente ronda
+              htmlAudio.volume = startVol;
+              if (appState.spotify.player && appState.spotify.connected) {
+                try { appState.spotify.player.setVolume(startVol); } catch (_) {}
+              }
+            }
+          }, stepMs);
+        }
+      };
+
+      /* =========================================================================
+       * UTILIDADES UI (TOASTS, COPIAR, SHUFFLE, ARTE GENERADO)
+       * ========================================================================= */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = {
+          info: 'border-cyan-400/40 bg-studio-900/95 text-cyan-100',
+          success: 'border-emerald-400/40 bg-studio-900/95 text-emerald-100',
+          error: 'border-rose-400/50 bg-studio-900/95 text-rose-100',
+          warn: 'border-amber-400/50 bg-studio-900/95 text-amber-100'
+        };
+        el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold backdrop-blur-md animate-pop ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => el.remove(), 320);
+        }, 3400);
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function parseFilenameToMeta(filename) {
+        let clean = filename.replace(/\.[^/.]+$/, '');
+        clean = clean.replace(/^\s*\d+[\s.\-_)]+/, '').trim();
+        clean = clean.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+        if (clean.includes(' - ')) {
+          const parts = clean.split(' - ');
+          return {
+            artist: parts[0].trim() || 'Artista Local',
+            title: parts.slice(1).join(' - ').trim() || clean
+          };
+        }
+        return { title: clean || filename, artist: 'Archivo Local' };
+      }
+
+      function formatScore(num) {
+        return Number.isInteger(num) ? String(num) : num.toFixed(1);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* =========================================================================
+       * SPOTIFY OAUTH 2.0 PKCE + WEB PLAYBACK SDK
+       * ========================================================================= */
+      const spotifyRedirectUri = window.location.origin + window.location.pathname;
+
+      function isRestrictedSpotifyEnv() {
+        const isFile = window.location.protocol === 'file:';
+        let inIframe = false;
+        try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+        return isFile || inIframe;
+      }
+
+      function generateRandomString(len) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        const vals = crypto.getRandomValues(new Uint8Array(len));
+        return Array.from(vals, (x) => chars[x % chars.length]).join('');
+      }
+
+      async function sha256Base64Url(plain) {
+        const data = new TextEncoder().encode(plain);
+        const hash = await crypto.subtle.digest('SHA-256', data);
+        return btoa(String.fromCharCode(...new Uint8Array(hash)))
+          .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+      }
+
+      async function startSpotifyLogin() {
+        const clientId = document.getElementById('spotifyClientId').value.trim();
+        if (!clientId) {
+          showToast('Ingresa tu Spotify Client ID primero.', 'warn');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY_SPOTIFY_CID, clientId);
+        appState.spotify.clientId = clientId;
+
+        const verifier = generateRandomString(64);
+        localStorage.setItem(STORAGE_KEY_SPOTIFY_VERIFIER, verifier);
+        const challenge = await sha256Base64Url(verifier);
+
+        const scope = 'streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state playlist-read-private playlist-read-collaborative';
+        const params = new URLSearchParams({
+          response_type: 'code',
+          client_id: clientId,
+          scope,
+          code_challenge_method: 'S256',
+          code_challenge: challenge,
+          redirect_uri: spotifyRedirectUri
+        });
+        window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+      }
+
+      async function handleSpotifyCallbackIfPresent() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const error = urlParams.get('error');
+
+        if (error) {
+          showToast(`Spotify rechazó el acceso: ${error}`, 'error');
+          window.history.replaceState({}, document.title, spotifyRedirectUri);
+          return;
+        }
+
+        if (code) {
+          const clientId = localStorage.getItem(STORAGE_KEY_SPOTIFY_CID);
+          const verifier = localStorage.getItem(STORAGE_KEY_SPOTIFY_VERIFIER);
+          if (!clientId || !verifier) return;
+
+          try {
+            const body = new URLSearchParams({
+              client_id: clientId,
+              grant_type: 'authorization_code',
+              code,
+              redirect_uri: spotifyRedirectUri,
+              code_verifier: verifier
+            });
+            const res = await fetch('https://accounts.spotify.com/api/token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body
+            });
+            const data = await res.json();
+            if (data.access_token) {
+              const tokenObj = {
+                accessToken: data.access_token,
+                expiresAt: Date.now() + (data.expires_in - 60) * 1000
+              };
+              localStorage.setItem(STORAGE_KEY_SPOTIFY_TOKEN, JSON.stringify(tokenObj));
+              appState.spotify.accessToken = tokenObj.accessToken;
+              appState.spotify.expiresAt = tokenObj.expiresAt;
+              selectSourceTab('spotify');
+              showToast('¡Conectado con Spotify! Inicializando reproductor...', 'success');
+              initSpotifySDK();
+            } else {
+              showToast('No se pudo obtener el token de Spotify.', 'error');
+            }
+          } catch (_) {
+            showToast('Error de red al autenticar con Spotify.', 'error');
+          } finally {
+            window.history.replaceState({}, document.title, spotifyRedirectUri);
+          }
+        } else {
+          // Restaurar token vigente si existe
+          try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SPOTIFY_TOKEN) || 'null');
+            if (saved && saved.accessToken && saved.expiresAt > Date.now()) {
+              appState.spotify.accessToken = saved.accessToken;
+              appState.spotify.expiresAt = saved.expiresAt;
+              initSpotifySDK();
+            }
+          } catch (_) {}
+        }
+      }
+
+      function updateSpotifyStatusUI(connected, label) {
+        const dot = document.getElementById('spotifyStatusDot');
+        const txt = document.getElementById('spotifyStatusLabel');
+        const btnDisc = document.getElementById('btnDisconnectSpotify');
+        dot.className = `w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]' : 'bg-slate-500'}`;
+        txt.textContent = label;
+        btnDisc.classList.toggle('hidden', !connected);
+      }
+
+      function initSpotifySDK() {
+        if (!appState.spotify.accessToken) return;
+        updateSpotifyStatusUI(false, 'Cargando Spotify Web Playback SDK...');
+
+        window.onSpotifyWebPlaybackSDKReady = () => {
+          const player = new Spotify.Player({
+            name: 'BEAT 10 — Estudio Musical',
+            getOAuthToken: cb => cb(appState.spotify.accessToken),
+            volume: appState.game.volume
+          });
+
+          player.addListener('ready', ({ device_id }) => {
+            appState.spotify.deviceId = device_id;
+            appState.spotify.connected = true;
+            updateSpotifyStatusUI(true, 'Reproductor Spotify Premium listo');
+            showToast('Spotify Premium listo para reproducir.', 'success');
+          });
+
+          player.addListener('not_ready', () => {
+            appState.spotify.connected = false;
+            updateSpotifyStatusUI(false, 'Dispositivo Spotify desconectado');
+          });
+
+          player.addListener('initialization_error', ({ message }) => {
+            updateSpotifyStatusUI(false, 'Error SDK: ' + message);
+          });
+
+          player.addListener('authentication_error', () => {
+            appState.spotify.connected = false;
+            localStorage.removeItem(STORAGE_KEY_SPOTIFY_TOKEN);
+            updateSpotifyStatusUI(false, 'Sesión expirada. Vuelve a conectar.');
+          });
+
+          player.addListener('account_error', () => {
+            updateSpotifyStatusUI(false, 'Se requiere cuenta Spotify Premium.');
+            showToast('El reproductor web requiere Spotify Premium.', 'error');
+          });
+
+          player.connect();
+          appState.spotify.player = player;
+        };
+
+        if (!appState.spotify.sdkLoaded) {
+          const script = document.createElement('script');
+          script.src = 'https://sdk.scdn.co/spotify-player.js';
+          script.async = true;
+          document.body.appendChild(script);
+          appState.spotify.sdkLoaded = true;
+        } else if (window.Spotify) {
+          window.onSpotifyWebPlaybackSDKReady();
+        }
+      }
+
+      function extractPlaylistId(input) {
+        const trimmed = input.trim();
+        if (!trimmed) return null;
+        const match = trimmed.match(/playlist\/([a-zA-Z0-9]+)/);
+        if (match) return match[1];
+        if (/^[a-zA-Z0-9]{15,30}$/.test(trimmed)) return trimmed;
+        return null;
+      }
+
+      async function fetchSpotifyTracks(neededCount) {
+        const token = appState.spotify.accessToken;
+        if (!token) throw new Error('Conecta tu cuenta de Spotify primero.');
+
+        const headers = { 'Authorization': `Bearer ${token}` };
+        const playlistRaw = document.getElementById('spotifyPlaylistInput').value;
+        const playlistId = extractPlaylistId(playlistRaw);
+        const collected = new Map();
+
+        if (playlistId) {
+          let url = `https://api.spotify.com/v1/playlists/${playlistId}/tracks?limit=100`;
+          let pages = 0;
+          while (url && pages < 3 && collected.size < neededCount + 15) {
+            const res = await fetch(url, { headers });
+            if (!res.ok) throw new Error('No se pudo leer la playlist de Spotify.');
+            const data = await res.json();
+            (data.items || []).forEach(item => {
+              const t = item.track;
+              if (t && t.uri && !t.is_local && t.duration_ms > 50000) {
+                collected.set(t.id, {
+                  id: t.id,
+                  source: 'spotify',
+                  uri: t.uri,
+                  title: t.name,
+                  artist: (t.artists || []).map(a => a.name).join(', '),
+                  year: (t.album && t.album.release_date) ? t.album.release_date.slice(0, 4) : '—',
+                  cover: (t.album && t.album.images && t.album.images[0]) ? t.album.images[0].url : '',
+                  durationMs: t.duration_ms,
+                  genreLabel: 'Playlist Spotify'
+                });
+              }
+            });
+            url = data.next;
+            pages++;
+          }
+        } else {
+          // Búsqueda inteligente por géneros y rango de años
+          const activeGenres = appState.selectedGenres.includes('all')
+            ? ['pop', 'rock', 'reggaeton', 'baladas']
+            : appState.selectedGenres;
+          const yFrom = appState.yearFrom;
+          const yTo = appState.yearTo;
+
+          for (const gId of activeGenres) {
+            const gObj = GENRES.find(g => g.id === gId);
+            const gQuery = gObj && gObj.query ? `${gObj.query} ` : '';
+            const q = `${gQuery}year:${yFrom}-${yTo}`.trim();
+            const offsets = [0, 25];
+            for (const offset of offsets) {
+              if (collected.size >= neededCount + 20) break;
+              const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track&limit=25&offset=${offset}`;
+              const res = await fetch(url, { headers });
+              if (!res.ok) continue;
+              const data = await res.json();
+              const items = (data.tracks && data.tracks.items) || [];
+              items.forEach(t => {
+                if (t && t.uri && t.duration_ms > 50000 && !collected.has(t.id)) {
+                  collected.set(t.id, {
+                    id: t.id,
+                    source: 'spotify',
+                    uri: t.uri,
+                    title: t.name,
+                    artist: (t.artists || []).map(a => a.name).join(', '),
+                    year: (t.album && t.album.release_date) ? t.album.release_date.slice(0, 4) : String(yFrom),
+                    cover: (t.album && t.album.images && t.album.images[0]) ? t.album.images[0].url : '',
+                    durationMs: t.duration_ms,
+                    genreLabel: gObj ? gObj.label : 'Spotify'
+                  });
+                }
+              });
+            }
+          }
+        }
+
+        const list = shuffleArray(Array.from(collected.values()));
+        if (list.length < neededCount) {
+          throw new Error(`Solo se encontraron ${list.length} canciones en Spotify con esos filtros (necesitas al menos ${neededCount}). Amplía el rango de años o géneros.`);
+        }
+        return list;
+      }
+
+      /* =========================================================================
+       * RENDER DE CONFIGURACIÓN (FUENTES, GÉNEROS, AÑOS, EQUIPOS)
+       * ========================================================================= */
+      function selectSourceTab(source) {
+        appState.source = source;
+        document.querySelectorAll('.source-tab').forEach(btn => {
+          const active = btn.dataset.sourceTab === source;
+          btn.className = active
+            ? 'source-tab flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm transition border border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
+            : 'source-tab flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm transition border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10';
+        });
+        document.querySelectorAll('.source-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${source}`).classList.remove('hidden');
+
+        const labels = { demo: 'Modo Demo', mp3: 'MP3 Locales', spotify: 'Spotify Premium' };
+        document.getElementById('activeSourceText').textContent = labels[source];
+        updateStartSummary();
+      }
+
+      function renderGenreChips() {
+        const container = document.getElementById('genreChips');
+        container.innerHTML = '';
+        GENRES.forEach(g => {
+          const isSelected = appState.selectedGenres.includes(g.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = g.label;
+          btn.className = isSelected
+            ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-500/25 to-violet-500/25 border border-cyan-400/60 text-cyan-100 transition'
+            : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-soft text-slate-300 hover:bg-white/10 transition';
+          btn.addEventListener('click', () => {
+            if (g.id === 'all') {
+              appState.selectedGenres = ['all'];
+            } else {
+              appState.selectedGenres = appState.selectedGenres.filter(id => id !== 'all');
+              if (appState.selectedGenres.includes(g.id)) {
+                appState.selectedGenres = appState.selectedGenres.filter(id => id !== g.id);
+                if (appState.selectedGenres.length === 0) appState.selectedGenres = ['all'];
+              } else {
+                appState.selectedGenres.push(g.id);
+              }
+            }
+            renderGenreChips();
+            updateDemoCount();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderDecadeButtons() {
+        const container = document.getElementById('decadeButtons');
+        container.innerHTML = '';
+        DECADES.forEach(d => {
+          const isSelected = appState.activeDecade === d.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = d.label;
+          btn.className = isSelected
+            ? 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-pink-500/25 border border-pink-400/60 text-pink-100 transition'
+            : 'px-3.5 py-1.5 rounded-xl text-xs font-bold glass-soft text-slate-300 hover:bg-white/10 transition';
+          btn.addEventListener('click', () => {
+            appState.activeDecade = d.id;
+            appState.yearFrom = d.from;
+            appState.yearTo = d.to;
+            document.getElementById('yearFrom').value = d.from;
+            document.getElementById('yearTo').value = d.to;
+            renderDecadeButtons();
+            updateDemoCount();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function getFilteredDemoTracks() {
+        const filtered = DEMO_TRACKS.filter(t => {
+          const yearOk = t.year >= appState.yearFrom && t.year <= appState.yearTo;
+          const genreOk = appState.selectedGenres.includes('all') ||
+            t.genres.some(g => appState.selectedGenres.includes(g));
+          return yearOk && genreOk;
+        });
+        return filtered.map(t => ({ ...t, source: 'demo' }));
+      }
+
+      function updateDemoCount() {
+        const count = getFilteredDemoTracks().length;
+        const badge = document.getElementById('demoMatchCount');
+        badge.textContent = `${count} canciones coinciden con los filtros`;
+      }
+
+      function renderTeamsEditor() {
+        const container = document.getElementById('teamsEditor');
+        container.innerHTML = '';
+        appState.teams.forEach((team, idx) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl p-3 flex items-center gap-3 border transition';
+          card.style.background = team.color.bg;
+          card.style.borderColor = team.color.border;
+          card.innerHTML = `
+            <span class="w-4 h-9 rounded-full shrink-0" style="background:${team.color.hex}"></span>
+            <input type="text" maxlength="24" value="${escapeHtml(team.name)}"
+              class="w-full bg-black/25 border border-white/10 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-white/50"
+              aria-label="Nombre del equipo ${idx + 1}" />
+          `;
+          card.querySelector('input').addEventListener('input', (e) => {
+            appState.teams[idx].name = e.target.value.trim() || `Equipo ${idx + 1}`;
+          });
+          container.appendChild(card);
+        });
+
+        document.getElementById('teamCountDisplay').textContent = appState.teams.length;
+        const totalRounds = appState.teams.length * SONGS_PER_TEAM;
+        document.getElementById('totalRoundsBadge').textContent = `${totalRounds} rondas en total`;
+        updateStartSummary();
+      }
+
+      function updateStartSummary() {
+        const total = appState.teams.length * SONGS_PER_TEAM;
+        const helper = document.getElementById('startHelperText');
+        if (appState.source === 'mp3') {
+          const avail = getFilteredMp3Tracks().length;
+          helper.textContent = avail >= total
+            ? `Listo: tienes ${avail} archivos MP3 disponibles para ${total} rondas.`
+            : `Faltan canciones: tienes ${avail} MP3 y necesitas al menos ${total} (${SONGS_PER_TEAM} por equipo).`;
+        } else if (appState.source === 'spotify') {
+          helper.textContent = appState.spotify.connected
+            ? `Spotify Premium listo. Se buscarán ${total} canciones únicas.`
+            : `Conecta tu cuenta de Spotify Premium arriba para jugar con Spotify.`;
+        } else {
+          helper.textContent = `Se prepararán ${total} rondas (${SONGS_PER_TEAM} canciones por equipo).`;
+        }
+      }
+
+      /* =========================================================================
+       * MANEJO DE ARCHIVOS MP3 LOCALES
+       * ========================================================================= */
+      function handleMp3Files(fileList) {
+        const validExts = /\.(mp3|wav|m4a|ogg|aac|flac)$/i;
+        let added = 0;
+        Array.from(fileList).forEach(file => {
+          if (file.type.startsWith('audio/') || validExts.test(file.name)) {
+            const meta = parseFilenameToMeta(file.name);
+            appState.mp3Files.push({
+              id: `mp3-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+              source: 'mp3',
+              title: meta.title,
+              artist: meta.artist,
+              year: 'Local',
+              genreLabel: 'MP3 Local',
+              url: URL.createObjectURL(file),
+              fileName: file.name
+            });
+            added++;
+          }
+        });
+        if (added > 0) showToast(`Se cargaron ${added} archivos de audio.`, 'success');
+        else showToast('No se detectaron archivos de audio válidos.', 'warn');
+        renderMp3List();
+      }
+
+      function getFilteredMp3Tracks() {
+        const q = document.getElementById('mp3FilterInput').value.trim().toLowerCase();
+        if (!q) return appState.mp3Files;
+        return appState.mp3Files.filter(t =>
+          t.title.toLowerCase().includes(q) ||
+          t.artist.toLowerCase().includes(q) ||
+          t.fileName.toLowerCase().includes(q)
+        );
+      }
+
+      function renderMp3List() {
+        const filtered = getFilteredMp3Tracks();
+        const needed = appState.teams.length * SONGS_PER_TEAM;
+        const badge = document.getElementById('mp3StatusBadge');
+        const listEl = document.getElementById('mp3FileList');
+        const btnClear = document.getElementById('btnClearMp3');
+
+        badge.textContent = `${filtered.length} canciones (${filtered.length >= needed ? 'alcanzan ✓' : `faltan ${needed - filtered.length}`})`;
+        badge.className = `px-3 py-2 rounded-xl text-xs font-bold ${filtered.length >= needed ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40' : 'glass-soft text-slate-300'}`;
+        btnClear.classList.toggle('hidden', appState.mp3Files.length === 0);
+
+        if (filtered.length === 0) {
+          listEl.classList.add('hidden');
+        } else {
+          listEl.classList.remove('hidden');
+          listEl.innerHTML = filtered.map((t, i) => `
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/[0.03]">
+              <span class="truncate text-slate-200 font-medium">${i + 1}. ${escapeHtml(t.title)}</span>
+              <span class="text-slate-400 ml-2 shrink-0">${escapeHtml(t.artist)}</span>
+            </div>
+          `).join('');
+        }
+        updateStartSummary();
+      }
+
+      /* =========================================================================
+       * LÓGICA DEL JUEGO: INICIO, TURNOS, FASE 1 (10s), FASE 2 (30s) Y PODIO
+       * ========================================================================= */
+      function buildAlternatingTurnOrder(teamIndices, songsPerTeam) {
+        const order = [];
+        for (let round = 0; round < songsPerTeam; round++) {
+          for (const tIdx of teamIndices) {
+            order.push(tIdx);
+          }
+        }
+        return order;
+      }
+
+      async function startNewGame(isRematch = false) {
+        const btn = document.getElementById('btnStartGame');
+        btn.disabled = true;
+
+        try {
+          // Leer opciones
+          appState.options.startMode = document.getElementById('optStartMode').value;
+          appState.options.allowHalfPoint = document.getElementById('optHalfPoint').checked;
+          appState.options.sfxEnabled = document.getElementById('optSfx').checked;
+          appState.options.saveState = document.getElementById('optSaveState').checked;
+
+          const needed = appState.teams.length * SONGS_PER_TEAM;
+          let pool = [];
+
+          if (appState.source === 'demo') {
+            pool = shuffleArray(getFilteredDemoTracks());
+            if (pool.length < needed) {
+              // Rellenar con el resto del catálogo Demo si los filtros fueron muy estrictos
+              const extra = shuffleArray(DEMO_TRACKS.map(t => ({ ...t, source: 'demo' }))
+                .filter(t => !pool.some(p => p.id === t.id)));
+              pool = [...pool, ...extra];
+              showToast('Se añadieron temas extra del catálogo Demo para completar las rondas.', 'info');
+            }
+            // Si hay muchos equipos (ej. 6 equipos = 30 rondas > 16 demos), permitimos reciclar solo si es necesario
+            while (pool.length < needed + 4) {
+              const clone = shuffleArray(DEMO_TRACKS.map((t, i) => ({ ...t, id: `${t.id}-r${pool.length}-${i}`, source: 'demo' })));
+              pool = [...pool, ...clone];
+            }
+          } else if (appState.source === 'mp3') {
+            pool = shuffleArray(getFilteredMp3Tracks());
+            if (pool.length < needed) {
+              showToast(`Necesitas al menos ${needed} archivos MP3 para ${appState.teams.length} equipos (5 c/u).`, 'error');
+              btn.disabled = false;
+              return;
+            }
+          } else if (appState.source === 'spotify') {
+            if (!appState.spotify.connected) {
+              showToast('Conecta tu cuenta de Spotify Premium antes de iniciar.', 'error');
+              btn.disabled = false;
+              return;
+            }
+            showToast('Buscando canciones en Spotify...', 'info');
+            pool = await fetchSpotifyTracks(needed);
+          }
+
+          // Reiniciar marcadores de equipos
+          appState.teams.forEach(t => {
+            t.score = 0;
+            t.songsPlayed = 0;
+          });
+
+          const allIndices = appState.teams.map((_, i) => i);
+          appState.game = {
+            active: true,
+            isTiebreaker: false,
+            tiebreakerTeamIndices: [],
+            turnOrder: buildAlternatingTurnOrder(allIndices, SONGS_PER_TEAM),
+            currentTurnIdx: 0,
+            songPool: pool,
+            usedTrackIds: [],
+            currentTrack: null,
+            phase: 'ready',
+            scoreAssigned: false,
+            lastAwarded: null,
+            history: [],
+            volume: appState.game.volume,
+            isPaused30: false
+          };
+
+          stopConfetti();
+          switchView('game');
+          prepareCurrentTurn();
+          saveGameStateIfEnabled();
+        } catch (err) {
+          showToast(err.message || 'No se pudo iniciar la partida.', 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function switchView(view) {
+        document.getElementById('setupView').classList.toggle('hidden', view !== 'setup');
+        document.getElementById('gameView').classList.toggle('hidden', view !== 'game');
+        document.getElementById('podiumView').classList.toggle('hidden', view !== 'podium');
+        document.getElementById('btnReturnSetup').classList.toggle('hidden', view === 'setup');
+        document.getElementById('resumeBanner').classList.add('hidden');
+      }
+
+      function getCurrentTeamIndex() {
+        return appState.game.turnOrder[appState.game.currentTurnIdx];
+      }
+
+      function pickNextTrackFromPool() {
+        const next = appState.game.songPool.find(t => !appState.game.usedTrackIds.includes(t.id));
+        if (next) {
+          appState.game.usedTrackIds.push(next.id);
+          return next;
+        }
+        // Fallback si se agotó el pool por muchos skips o desempates
+        if (appState.game.songPool.length > 0) {
+          const recycled = appState.game.songPool[Math.floor(Math.random() * appState.game.songPool.length)];
+          return recycled;
+        }
+        return null;
+      }
+
+      function renderScoreboard(bumpTeamIdx = -1) {
+        const grid = document.getElementById('scoreboardGrid');
+        const activeIdx = appState.game.phase !== 'podium' ? getCurrentTeamIndex() : -1;
+        grid.innerHTML = '';
+
+        appState.teams.forEach((team, idx) => {
+          const isTurn = idx === activeIdx;
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-3 border transition-all duration-300 ${isTurn ? 'scale-[1.03] shadow-lg' : 'opacity-80'}`;
+          card.style.background = isTurn ? team.color.bg : 'rgba(255,255,255,0.03)';
+          card.style.borderColor = isTurn ? team.color.hex : 'rgba(255,255,255,0.08)';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold truncate text-slate-200">${escapeHtml(team.name)}</span>
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${team.color.hex}"></span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1.5">
+              <span class="text-2xl font-black tabular-nums text-white ${bumpTeamIdx === idx ? 'score-bump' : ''}">${formatScore(team.score)}</span>
+              <span class="text-[10px] font-semibold text-slate-400">${team.songsPlayed}/${SONGS_PER_TEAM}</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        const totalTurns = appState.game.turnOrder.length;
+        const currNum = Math.min(appState.game.currentTurnIdx + 1, totalTurns);
+        document.getElementById('roundProgressBadge').textContent = appState.game.isTiebreaker
+          ? `Desempate — Turno ${currNum} de ${totalTurns}`
+          : `Ronda ${currNum} de ${totalTurns}`;
+        document.getElementById('tiebreakerBadge').classList.toggle('hidden', !appState.game.isTiebreaker);
+      }
+
+      function prepareCurrentTurn() {
+        clearAllTimers();
+        audioEngine.stopAll();
+        document.title = 'BEAT 10 — Adivina la Canción'; // Nunca spoilers en el título
+
+        const teamIdx = getCurrentTeamIndex();
+        const team = appState.teams[teamIdx];
+        appState.game.phase = 'ready';
+        appState.game.scoreAssigned = false;
+
+        if (!appState.game.currentTrack) {
+          appState.game.currentTrack = pickNextTrackFromPool();
+        }
+
+        // Actualizar banner de turno
+        const banner = document.getElementById('turnBanner');
+        banner.style.background = team.color.bg;
+        banner.style.borderColor = team.color.border;
+        document.getElementById('turnColorDot').style.background = team.color.hex;
+        document.getElementById('turnTeamName').textContent = team.name;
+        document.getElementById('turnSongCounter').textContent = appState.game.isTiebreaker
+          ? '⚡ Canción de Desempate'
+          : `Canción ${team.songsPlayed + 1} de ${SONGS_PER_TEAM}`;
+
+        // Mostrar sub-estado Ready
+        document.getElementById('phaseReady').classList.remove('hidden');
+        document.getElementById('phaseGuess').classList.add('hidden');
+        document.getElementById('phaseReveal').classList.add('hidden');
+        renderScoreboard();
+      }
+
+      /* ---------- FASE 1: ADIVINAR (10 SEGUNDOS EXACTOS) ---------- */
+      async function startGuessPhase() {
+        if (!appState.game.currentTrack) {
+          appState.game.currentTrack = pickNextTrackFromPool();
+        }
+        if (!appState.game.currentTrack) {
+          showToast('No quedan canciones disponibles.', 'error');
+          return;
+        }
+
+        const played = await audioEngine.playTrack(appState.game.currentTrack);
+        if (!played) return;
+
+        appState.game.phase = 'guess';
+        document.getElementById('phaseReady').classList.add('hidden');
+        document.getElementById('phaseGuess').classList.remove('hidden');
+        document.getElementById('phaseReveal').classList.add('hidden');
+        document.getElementById('guessVinyl').classList.remove('vinyl-paused');
+
+        const circumference = 326.73;
+        const circleEl = document.getElementById('guessCircleProgress');
+        const barEl = document.getElementById('guessBarProgress');
+        const timerText = document.getElementById('guessTimerText');
+
+        const startTime = Date.now();
+        const durationMs = GUESS_SECONDS * 1000;
+        let lastWholeSec = GUESS_SECONDS;
+
+        timerText.textContent = String(GUESS_SECONDS);
+        circleEl.style.strokeDashoffset = '0';
+        barEl.style.width = '100%';
+
+        timers.guessInterval = setInterval(() => {
+          const elapsed = Date.now() - startTime;
+          const remainingMs = Math.max(0, durationMs - elapsed);
+          const pct = remainingMs / durationMs;
+          const wholeSec = Math.ceil(remainingMs / 1000);
+
+          timerText.textContent = String(wholeSec);
+          circleEl.style.strokeDashoffset = String(circumference * (1 - pct));
+          barEl.style.width = `${pct * 100}%`;
+
+          if (wholeSec < lastWholeSec && wholeSec <= 3 && wholeSec > 0) {
+            sfx.tick();
+          }
+          lastWholeSec = wholeSec;
+
+          if (remainingMs <= 0) {
+            clearInterval(timers.guessInterval);
+            timers.guessInterval = null;
+            enterRevealPhase();
+          }
+        }, 60);
+      }
+
+      async function skipAndReplaceSong() {
+        clearAllTimers();
+        await audioEngine.stopAll();
+        const replacement = pickNextTrackFromPool();
+        if (!replacement) {
+          showToast('No hay más canciones de reemplazo disponibles.', 'warn');
+          return;
+        }
+        appState.game.currentTrack = replacement;
+        showToast('Canción anulada. Se cargó una nueva para el mismo turno.', 'info');
+        prepareCurrentTurn();
+      }
+
+      /* ---------- FASE 2: REVELACIÓN + 30 SEGUNDOS + PUNTUACIÓN ---------- */
+      function enterRevealPhase() {
+        if (timers.guessInterval) { clearInterval(timers.guessInterval); timers.guessInterval = null; }
+        sfx.reveal();
+
+        const track = appState.game.currentTrack;
+        const team = appState.teams[getCurrentTeamIndex()];
+        appState.game.phase = 'reveal';
+        appState.game.isPaused30 = false;
+
+        document.getElementById('phaseGuess').classList.add('hidden');
+        document.getElementById('phaseReveal').classList.remove('hidden');
+
+        // Portada real o arte generado
+        const imgEl = document.getElementById('revealCoverImg');
+        const genEl = document.getElementById('revealGeneratedArt');
+        if (track.cover) {
+          imgEl.src = track.cover;
+          imgEl.classList.remove('hidden');
+          genEl.classList.add('hidden');
+          imgEl.onerror = () => {
+            imgEl.classList.add('hidden');
+            genEl.classList.remove('hidden');
+          };
+        } else {
+          imgEl.classList.add('hidden');
+          genEl.classList.remove('hidden');
+          genEl.style.background = `linear-gradient(135deg, ${team.color.hex}55, #1e1b4b, #ec489955)`;
+          genEl.innerHTML = `
+            <span class="text-4xl mb-1">🎵</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-white/80">${escapeHtml(track.genreLabel || 'Música')}</span>
+          `;
+        }
+
+        document.getElementById('revealTitle').textContent = track.title;
+        document.getElementById('revealArtist').textContent = track.artist;
+        document.getElementById('revealYearBadge').textContent = track.year || '—';
+        document.getElementById('revealGenreTag').textContent = track.genreLabel || 'Música';
+        document.getElementById('scoringTeamLabel').textContent = team.name;
+        document.getElementById('btnHalfPoint').classList.toggle('hidden', !appState.options.allowHalfPoint);
+
+        // Reset botones de puntuación
+        document.querySelectorAll('.score-action-btn').forEach(b => {
+          b.disabled = false;
+          b.classList.remove('ring-2', 'ring-white', 'opacity-40');
+        });
+        document.getElementById('nextTurnArea').classList.add('hidden');
+
+        // Controles de 30s
+        const btnPause = document.getElementById('btnTogglePause30');
+        btnPause.textContent = '⏸ Pausar';
+        btnPause.disabled = false;
+        document.getElementById('celebrationStatusLabel').textContent = 'Reproduciendo celebración (30s)';
+        document.getElementById('celebrationPulse').classList.remove('hidden');
+
+        let remainingMs = CELEBRATION_SECONDS * 1000;
+        const barEl = document.getElementById('revealBarProgress');
+        const timerEl = document.getElementById('revealTimerText');
+        let lastTick = Date.now();
+
+        timerEl.textContent = `${CELEBRATION_SECONDS}s`;
+        barEl.style.width = '100%';
+
+        timers.revealInterval = setInterval(() => {
+          const now = Date.now();
+          const dt = now - lastTick;
+          lastTick = now;
+
+          if (!appState.game.isPaused30) {
+            remainingMs = Math.max(0, remainingMs - dt);
+            const pct = remainingMs / (CELEBRATION_SECONDS * 1000);
+            timerEl.textContent = `${Math.ceil(remainingMs / 1000)}s`;
+            barEl.style.width = `${pct * 100}%`;
+
+            if (remainingMs <= 0) {
+              clearInterval(timers.revealInterval);
+              timers.revealInterval = null;
+              document.getElementById('celebrationStatusLabel').textContent = 'Fragmento terminado';
+              document.getElementById('celebrationPulse').classList.add('hidden');
+              btnPause.disabled = true;
+              audioEngine.fadeOutAndStop(1300);
+            }
+          }
+        }, 120);
+      }
+
+      function assignScore(points) {
+        if (appState.game.scoreAssigned) return;
+        appState.game.scoreAssigned = true;
+
+        const teamIdx = getCurrentTeamIndex();
+        const team = appState.teams[teamIdx];
+        const track = appState.game.currentTrack;
+
+        team.score = Math.round((team.score + points) * 10) / 10;
+        if (!appState.game.isTiebreaker) {
+          team.songsPlayed++;
+        }
+
+        const historyEntry = {
+          teamIdx,
+          teamName: team.name,
+          teamColor: team.color.hex,
+          trackTitle: track.title,
+          trackArtist: track.artist,
+          trackYear: track.year,
+          points,
+          isTiebreaker: appState.game.isTiebreaker
+        };
+        appState.game.history.push(historyEntry);
+        appState.game.lastAwarded = {
+          teamIdx,
+          delta: points,
+          historyIndex: appState.game.history.length - 1,
+          countedSong: !appState.game.isTiebreaker
+        };
+
+        if (points > 0) sfx.correct();
+        else sfx.wrong();
+
+        // Resaltar botón elegido
+        document.querySelectorAll('.score-action-btn').forEach(b => {
+          b.disabled = true;
+          if (parseFloat(b.dataset.scoreVal) === points) {
+            b.classList.add('ring-2', 'ring-white');
+          } else {
+            b.classList.add('opacity-40');
+          }
+        });
+
+        const msg = points === 1
+          ? `✅ +1 punto para ${team.name}. Pueden seguir cantando o avanzar.`
+          : points === 0.5
+            ? `🟡 +0.5 puntos para ${team.name}. Pueden seguir cantando o avanzar.`
+            : `❌ Sin puntos esta ronda. Avanza cuando estén listos.`;
+        document.getElementById('awardedFeedback').textContent = msg;
+        document.getElementById('nextTurnArea').classList.remove('hidden');
+
+        renderScoreboard(teamIdx);
+        saveGameStateIfEnabled();
+      }
+
+      async function advanceToNextTurn() {
+        clearAllTimers();
+        await audioEngine.stopAll();
+        appState.game.currentTrack = null;
+        appState.game.currentTurnIdx++;
+
+        if (appState.game.currentTurnIdx < appState.game.turnOrder.length) {
+          prepareCurrentTurn();
+          saveGameStateIfEnabled();
+        } else {
+          showPodium();
+        }
+      }
+
+      /* ---------- PODIO, EMPATES Y MUERTE SÚBITA ---------- */
+      function showPodium() {
+        clearAllTimers();
+        audioEngine.stopAll();
+        appState.game.phase = 'podium';
+        appState.game.active = false;
+        localStorage.removeItem(STORAGE_KEY_STATE);
+        switchView('podium');
+
+        const sorted = appState.teams
+          .map((t, idx) => ({ ...t, idx }))
+          .sort((a, b) => b.score - a.score);
+
+        const topScore = sorted[0].score;
+        const tiedLeaders = sorted.filter(t => t.score === topScore);
+        const isTie = tiedLeaders.length > 1;
+
+        const tieBox = document.getElementById('tieAlertBox');
+        if (isTie) {
+          tieBox.classList.remove('hidden');
+          document.getElementById('podiumCrown').textContent = '⚡';
+          document.getElementById('podiumHeadline').textContent = '¡Empate en la cima!';
+          document.getElementById('podiumSubline').textContent = `Empatados con ${formatScore(topScore)} puntos.`;
+          document.getElementById('tieTeamsDesc').textContent =
+            `${tiedLeaders.map(t => t.name).join(' y ')} empataron en 1.er lugar. Jueguen 1 canción adicional por equipo para desempatar.`;
+          appState.game.tiebreakerTeamIndices = tiedLeaders.map(t => t.idx);
+        } else {
+          tieBox.classList.add('hidden');
+          document.getElementById('podiumCrown').textContent = '🏆';
+          document.getElementById('podiumHeadline').textContent = `¡${sorted[0].name} gana!`;
+          document.getElementById('podiumSubline').textContent = `Victoria con ${formatScore(sorted[0].score)} puntos.`;
+          startConfetti();
+        }
+
+        // Ranking
+        const rankEl = document.getElementById('podiumRanking');
+        const medals = ['🥇', '🥈', '🥉'];
+        rankEl.innerHTML = sorted.map((t, i) => `
+          <div class="rounded-2xl p-4 flex items-center justify-between border" style="background:${t.color.bg}; border-color:${t.color.border}">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl w-8 text-center">${medals[i] || `#${i + 1}`}</span>
+              <div>
+                <p class="font-black text-lg text-white">${escapeHtml(t.name)}</p>
+                <p class="text-xs text-slate-300">${t.songsPlayed} canciones jugadas</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-3xl font-black text-white tabular-nums">${formatScore(t.score)}</span>
+              <span class="text-xs font-bold text-slate-300 block">puntos</span>
+            </div>
+          </div>
+        `).join('');
+
+        // Historial
+        document.getElementById('historyCountBadge').textContent = `${appState.game.history.length} canciones`;
+        document.getElementById('historyList').innerHTML = appState.game.history.map((h, i) => `
+          <div class="rounded-xl bg-white/[0.04] border border-white/5 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-slate-500 font-bold">#${i + 1}</span>
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${h.teamColor}"></span>
+              <span class="font-bold text-slate-200 truncate">${escapeHtml(h.trackTitle)}</span>
+              <span class="text-slate-400 truncate">— ${escapeHtml(h.trackArtist)} (${escapeHtml(h.trackYear)})</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-slate-300 font-semibold">${escapeHtml(h.teamName)}</span>
+              <span class="px-2 py-0.5 rounded-lg font-black ${h.points > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                +${formatScore(h.points)}
+              </span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function startTiebreakerRound() {
+        const tied = appState.game.tiebreakerTeamIndices;
+        if (!tied || tied.length < 2) return;
+        appState.game.active = true;
+        appState.game.isTiebreaker = true;
+        appState.game.turnOrder = buildAlternatingTurnOrder(tied, 1);
+        appState.game.currentTurnIdx = 0;
+        appState.game.currentTrack = null;
+        stopConfetti();
+        switchView('game');
+        prepareCurrentTurn();
+        showToast('¡Inicia la Ronda de Desempate!', 'warn');
+      }
+
+      /* =========================================================================
+       * MODAL DE EDICIÓN / DESHACER PUNTOS
+       * ========================================================================= */
+      function openEditScoresModal() {
+        const modal = document.getElementById('editScoresModal');
+        const undoWrap = document.getElementById('undoLastWrap');
+        const last = appState.game.lastAwarded;
+
+        if (last && appState.teams[last.teamIdx]) {
+          undoWrap.classList.remove('hidden');
+          document.getElementById('undoLastDesc').textContent =
+            `${appState.teams[last.teamIdx].name}: +${formatScore(last.delta)} pt(s)`;
+        } else {
+          undoWrap.classList.add('hidden');
+        }
+
+        const rows = document.getElementById('manualScoreRows');
+        rows.innerHTML = '';
+        appState.teams.forEach((team, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/[0.04] border border-white/10';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${team.color.hex}"></span>
+              <span class="font-bold text-sm text-white truncate">${escapeHtml(team.name)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button data-delta="-0.5" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-xs">-0.5</button>
+              <span class="w-10 text-center font-black text-base text-white tabular-nums">${formatScore(team.score)}</span>
+              <button data-delta="0.5" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-xs">+0.5</button>
+            </div>
+          `;
+          row.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const d = parseFloat(btn.dataset.delta);
+              appState.teams[idx].score = Math.max(0, Math.round((appState.teams[idx].score + d) * 10) / 10);
+              openEditScoresModal();
+              renderScoreboard(idx);
+              saveGameStateIfEnabled();
+            });
+          });
+          rows.appendChild(row);
+        });
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEditScoresModal() {
+        const modal = document.getElementById('editScoresModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function undoLastAward() {
+        const last = appState.game.lastAwarded;
+        if (!last) return;
+        const team = appState.teams[last.teamIdx];
+        team.score = Math.max(0, Math.round((team.score - last.delta) * 10) / 10);
+        if (last.countedSong && team.songsPlayed > 0) team.songsPlayed--;
+        if (last.historyIndex === appState.game.history.length - 1) {
+          appState.game.history.pop();
+        }
+        appState.game.lastAwarded = null;
+        if (appState.game.phase === 'reveal') {
+          appState.game.scoreAssigned = false;
+          document.querySelectorAll('.score-action-btn').forEach(b => {
+            b.disabled = false;
+            b.classList.remove('ring-2', 'ring-white', 'opacity-40');
+          });
+          document.getElementById('nextTurnArea').classList.add('hidden');
+        }
+        renderScoreboard(last.teamIdx);
+        closeEditScoresModal();
+        saveGameStateIfEnabled();
+        showToast('Última puntuación deshecha.', 'info');
+      }
+
+      /* =========================================================================
+       * GUARDADO Y RECUPERACIÓN EN LOCALSTORAGE
+       * ========================================================================= */
+      function saveGameStateIfEnabled() {
+        if (!appState.options.saveState || !appState.game.active) return;
+        if (appState.source === 'mp3') return; // Los ObjectURL locales no sobreviven a una recarga
+        try {
+          const payload = {
+            source: appState.source,
+            teams: appState.teams,
+            options: appState.options,
+            game: {
+              ...appState.game,
+              currentTrack: null // Al recuperar, toma la siguiente canción limpia
+            }
+          };
+          localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function checkSavedGame() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_STATE);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.game && saved.game.active) {
+            const banner = document.getElementById('resumeBanner');
+            document.getElementById('resumeBannerInfo').textContent =
+              `${saved.teams.map(t => `${t.name} (${formatScore(t.score)})`).join(' vs ')} — Ronda ${saved.game.currentTurnIdx + 1} de ${saved.game.turnOrder.length}`;
+            banner.classList.remove('hidden');
+          }
+        } catch (_) {}
+      }
+
+      function resumeSavedGame() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_STATE) || 'null');
+          if (!saved) return;
+          appState.source = saved.source;
+          appState.teams = saved.teams;
+          appState.options = saved.options;
+          appState.game = saved.game;
+          selectSourceTab(appState.source);
+          switchView('game');
+          prepareCurrentTurn();
+          showToast('Partida recuperada.', 'success');
+        } catch (_) {
+          showToast('No se pudo recuperar la partida guardada.', 'error');
+        }
+      }
+
+      /* =========================================================================
+       * CONFETI EN CANVAS (PODIO)
+       * ========================================================================= */
+      function startConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        canvas.classList.remove('hidden');
+        const ctx = canvas.getContext('2d');
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        const colors = ['#22d3ee', '#f43f5e', '#a855f7', '#10b981', '#f59e0b', '#ffffff'];
+        const pieces = Array.from({ length: 110 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          w: 6 + Math.random() * 6,
+          h: 10 + Math.random() * 8,
+          vy: 2 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        const loop = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y > canvas.height + 20) {
+              p.y = -20;
+              p.x = Math.random() * canvas.width;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          timers.confettiRaf = requestAnimationFrame(loop);
+        };
+        loop();
+      }
+
+      function stopConfetti() {
+        if (timers.confettiRaf) {
+          cancelAnimationFrame(timers.confettiRaf);
+          timers.confettiRaf = null;
+        }
+        const canvas = document.getElementById('confettiCanvas');
+        canvas.classList.add('hidden');
+      }
+
+      /* =========================================================================
+       * INICIALIZACIÓN Y EVENT LISTENERS
+       * ========================================================================= */
+      function init() {
+        // Ocultar Splash tras ~1.2s
+        setTimeout(() => {
+          const splash = document.getElementById('splashScreen');
+          splash.style.opacity = '0';
+          setTimeout(() => splash.classList.add('hidden'), 500);
+        }, 1200);
+
+        // Configurar UI de Spotify
+        document.getElementById('spotifyClientId').value = appState.spotify.clientId;
+        document.getElementById('spotifyRedirectUri').value = spotifyRedirectUri;
+        if (isRestrictedSpotifyEnv()) {
+          document.getElementById('spotifyEnvWarning').classList.remove('hidden');
+          document.getElementById('spotifyOriginLabel').textContent = window.location.protocol === 'file:' ? 'file://' : 'iframe';
+        }
+
+        // Render inicial
+        renderGenreChips();
+        renderDecadeButtons();
+        renderTeamsEditor();
+        updateDemoCount();
+        selectSourceTab('demo');
+        checkSavedGame();
+        handleSpotifyCallbackIfPresent();
+
+        // Pestañas de fuente
+        document.querySelectorAll('.source-tab').forEach(btn => {
+          btn.addEventListener('click', () => selectSourceTab(btn.dataset.sourceTab));
+        });
+
+        // Inputs de año sincronizados
+        const syncYears = () => {
+          let f = parseInt(document.getElementById('yearFrom').value, 10) || 1970;
+          let t = parseInt(document.getElementById('yearTo').value, 10) || 2026;
+          if (f > t) [f, t] = [t, f];
+          appState.yearFrom = f;
+          appState.yearTo = t;
+          const matchDecade = DECADES.find(d => d.from === f && d.to === t);
+          appState.activeDecade = matchDecade ? matchDecade.id : '';
+          renderDecadeButtons();
+          updateDemoCount();
+        };
+        document.getElementById('yearFrom').addEventListener('change', syncYears);
+        document.getElementById('yearTo').addEventListener('change', syncYears);
+
+        // Equipos +/-
+        document.getElementById('btnAddTeam').addEventListener('click', () => {
+          if (appState.teams.length >= 6) return;
+          const idx = appState.teams.length;
+          appState.teams.push({
+            id: idx + 1,
+            name: `Equipo ${idx + 1}`,
+            color: TEAM_PALETTE[idx % TEAM_PALETTE.length],
+            score: 0,
+            songsPlayed: 0
+          });
+          renderTeamsEditor();
+          renderMp3List();
+        });
+        document.getElementById('btnRemoveTeam').addEventListener('click', () => {
+          if (appState.teams.length <= 2) return;
+          appState.teams.pop();
+          renderTeamsEditor();
+          renderMp3List();
+        });
+
+        // MP3 Drag & Drop + Selector
+        const dropZone = document.getElementById('mp3DropZone');
+        const mp3Input = document.getElementById('mp3FileInput');
+        dropZone.addEventListener('click', () => mp3Input.click());
+        mp3Input.addEventListener('change', (e) => handleMp3Files(e.target.files));
+        dropZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropZone.classList.add('border-cyan-400', 'bg-cyan-500/10');
+        });
+        dropZone.addEventListener('dragleave', () => {
+          dropZone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+        });
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+          handleMp3Files(e.dataTransfer.files);
+        });
+        document.getElementById('mp3FilterInput').addEventListener('input', renderMp3List);
+        document.getElementById('btnClearMp3').addEventListener('click', () => {
+          appState.mp3Files.forEach(f => { try { URL.revokeObjectURL(f.url); } catch (_) {} });
+          appState.mp3Files = [];
+          mp3Input.value = '';
+          renderMp3List();
+        });
+
+        // Spotify botones
+        document.getElementById('btnCopyRedirect').addEventListener('click', () => {
+          const inp = document.getElementById('spotifyRedirectUri');
+          inp.select();
+          try {
+            document.execCommand('copy');
+            showToast('Redirect URI copiada al portapapeles.', 'success');
+          } catch (_) {
+            showToast('Selecciona y copia la URI manualmente.', 'info');
+          }
+        });
+        document.getElementById('btnConnectSpotify').addEventListener('click', startSpotifyLogin);
+        document.getElementById('btnDisconnectSpotify').addEventListener('click', async () => {
+          await audioEngine.stopAll();
+          if (appState.spotify.player) { try { appState.spotify.player.disconnect(); } catch (_) {} }
+          appState.spotify.connected = false;
+          appState.spotify.accessToken = null;
+          appState.spotify.deviceId = null;
+          localStorage.removeItem(STORAGE_KEY_SPOTIFY_TOKEN);
+          updateSpotifyStatusUI(false, 'Desconectado');
+          showToast('Sesión de Spotify cerrada.', 'info');
+        });
+
+        // Banner recuperación
+        document.getElementById('btnResumeGame').addEventListener('click', resumeSavedGame);
+        document.getElementById('btnDiscardSaved').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEY_STATE);
+          document.getElementById('resumeBanner').classList.add('hidden');
+        });
+
+        // Iniciar / Volver a configuración
+        document.getElementById('btnStartGame').addEventListener('click', () => startNewGame(false));
+        document.getElementById('btnReturnSetup').addEventListener('click', async () => {
+          clearAllTimers();
+          await audioEngine.stopAll();
+          stopConfetti();
+          switchView('setup');
+        });
+
+        // Controles de Ronda
+        document.getElementById('btnPlayRound').addEventListener('click', startGuessPhase);
+        document.getElementById('btnRevealEarly').addEventListener('click', enterRevealPhase);
+        document.getElementById('btnSkipSong').addEventListener('click', skipAndReplaceSong);
+
+        // Pausa/Reanudar y Volumen en Fase 2 (30s)
+        document.getElementById('btnTogglePause30').addEventListener('click', async (e) => {
+          appState.game.isPaused30 = !appState.game.isPaused30;
+          if (appState.game.isPaused30) {
+            await audioEngine.pause();
+            e.target.textContent = '▶ Reanudar';
+            document.getElementById('celebrationStatusLabel').textContent = 'En pausa';
+          } else {
+            await audioEngine.resume();
+            e.target.textContent = '⏸ Pausar';
+            document.getElementById('celebrationStatusLabel').textContent = 'Reproduciendo celebración (30s)';
+          }
+        });
+        document.getElementById('volumeSlider').addEventListener('input', (e) => {
+          audioEngine.setVolume(parseInt(e.target.value, 10) / 100);
+        });
+
+        // Botones de puntaje
+        document.querySelectorAll('.score-action-btn').forEach(btn => {
+          btn.addEventListener('click', () => assignScore(parseFloat(btn.dataset.scoreVal)));
+        });
+        document.getElementById('btnNextTurn').addEventListener('click', advanceToNextTurn);
+
+        // Modal Editar / Deshacer puntos
+        document.getElementById('btnOpenEditScores').addEventListener('click', openEditScoresModal);
+        document.getElementById('btnCloseEditModal').addEventListener('click', closeEditScoresModal);
+        document.getElementById('btnDoneEditScores').addEventListener('click', closeEditScoresModal);
+        document.getElementById('btnUndoLast').addEventListener('click', undoLastAward);
+
+        // Podio botones
+        document.getElementById('btnStartTiebreaker').addEventListener('click', startTiebreakerRound);
+        document.getElementById('btnRematch').addEventListener('click', () => startNewGame(true));
+        document.getElementById('btnNewGame').addEventListener('click', () => {
+          stopConfetti();
+          switchView('setup');
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
