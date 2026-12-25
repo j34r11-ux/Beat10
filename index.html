@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070910" />
-  <title>BEAT 10 — Hits Engine (v3.1 · Spotify Connect)</title>
+  <title>BEAT 10 — Dynamic Stage (v3.3 · Spotify Connect)</title>
   <style>
     :root {
       --bg: #070910;
@@ -457,6 +457,32 @@
       border-color: var(--accent-bright);
       color: #fff;
       box-shadow: 0 0 16px rgba(29, 185, 84, 0.22);
+    }
+    .chip-custom {
+      background: linear-gradient(135deg, rgba(139,92,246,0.28), rgba(236,72,153,0.20));
+      border-color: rgba(167, 139, 250, 0.65);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.22);
+      padding-right: 9px;
+    }
+    .chip-custom .chip-x {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.35);
+      font-size: 0.7rem;
+      margin-left: 4px;
+      line-height: 1;
+    }
+    .custom-search-box {
+      background: rgba(6, 9, 18, 0.52);
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      border-radius: 16px;
+      padding: 13px;
+      margin-top: 14px;
+      margin-bottom: 14px;
     }
 
     /* ==================== DEVICES ==================== */
@@ -994,6 +1020,184 @@
     .mt-16 { margin-top: 16px; }
     .text-muted { color: var(--muted); font-size: 0.83rem; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; word-break: break-all; }
+
+    /* ==================== v3.3 DYNAMIC MUSIC STAGE ENHANCEMENTS ==================== */
+    .ambient-bg {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(29, 185, 84, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.24), transparent 42%),
+        radial-gradient(circle at 50% 94%, rgba(236, 72, 153, 0.16), transparent 46%),
+        #05070e;
+    }
+    .ambient-orb {
+      opacity: 0.42;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -14px) scale(1.14); }
+      100% { transform: translate(28px, 34px) scale(1.22); }
+    }
+
+    /* Animated top shimmer bar on cards */
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-color: rgba(255, 255, 255, 0.10);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.5), rgba(167, 139, 250, 0.5), transparent);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* Larger, sharper, more visible Team Avatars everywhere */
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-width: 3px;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 0 2px rgba(255, 255, 255, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .avatar:hover { transform: scale(1.06); }
+    .avatar-sm { width: 40px; height: 40px; font-size: 0.8rem; border-width: 2.5px; }
+    .avatar-md { width: 52px; height: 52px; font-size: 0.96rem; border-width: 2.5px; }
+    .avatar-lg { width: 82px; height: 82px; font-size: 1.6rem; border-width: 3.5px; }
+    .avatar-xl { width: 108px; height: 108px; font-size: 2.1rem; border-width: 4px; box-shadow: 0 12px 34px rgba(0,0,0,0.55), 0 0 30px var(--accent-glow); }
+
+    .team-card-row {
+      padding: 11px 12px;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    /* Scoreboard pills scaled for bigger visible team photos */
+    .score-pill {
+      min-width: 148px;
+      padding: 9px 12px;
+      border-radius: 18px;
+    }
+    .score-pill.current {
+      animation: activePillBeat 1.8s ease-in-out infinite;
+    }
+    @keyframes activePillBeat {
+      0%, 100% { box-shadow: 0 0 18px rgba(29, 185, 84, 0.22); }
+      50% { box-shadow: 0 0 28px rgba(52, 211, 153, 0.48), 0 0 12px rgba(139, 92, 246, 0.28); }
+    }
+
+    /* Dynamic Turntable + Radial Soundwaves + Spectrum Canvas */
+    .deck-stage {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      margin: 6px auto 14px;
+      display: grid;
+      place-items: center;
+    }
+    .sonic-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(52, 211, 153, 0.42);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .deck-stage.playing .sonic-ring {
+      animation: sonicWave 2.1s cubic-bezier(0.16, 0.84, 0.44, 1) infinite;
+    }
+    .deck-stage.playing .sonic-ring.r2 {
+      border-color: rgba(167, 139, 250, 0.44);
+      animation-delay: 0.7s;
+    }
+    .deck-stage.playing .sonic-ring.r3 {
+      border-color: rgba(236, 72, 153, 0.34);
+      animation-delay: 1.4s;
+    }
+    @keyframes sonicWave {
+      0% { transform: scale(0.84); opacity: 0.9; }
+      100% { transform: scale(1.36); opacity: 0; }
+    }
+
+    .vinyl {
+      box-shadow: 0 0 44px var(--accent-glow), 0 0 0 6px rgba(255, 255, 255, 0.04), inset 0 0 22px rgba(255,255,255,0.1);
+    }
+    .vinyl.playing-glow {
+      animation: spin 2.6s linear infinite, beatPulse 0.95s ease-in-out infinite alternate;
+    }
+    @keyframes beatPulse {
+      from { filter: brightness(1) drop-shadow(0 0 10px rgba(29,185,84,0.35)); }
+      to { filter: brightness(1.18) drop-shadow(0 0 24px rgba(139,92,246,0.55)); }
+    }
+
+    /* Live Animated Spectrum Bars */
+    .spectrum-bar-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      margin: 6px auto 14px;
+      max-width: 240px;
+    }
+    .spectrum-bar-row span {
+      flex: 1;
+      max-width: 7px;
+      border-radius: 99px;
+      background: linear-gradient(to top, var(--accent), var(--sky), var(--secondary), var(--pink));
+      height: 28px;
+      transform-origin: bottom;
+      animation: specBounce 0.72s ease-in-out infinite alternate;
+    }
+    .spectrum-bar-row.paused span {
+      animation-play-state: paused;
+      transform: scaleY(0.18) !important;
+      opacity: 0.4;
+    }
+    .spectrum-bar-row span:nth-child(2n) { animation-duration: 0.56s; }
+    .spectrum-bar-row span:nth-child(3n) { animation-duration: 0.84s; animation-delay: -0.2s; }
+    .spectrum-bar-row span:nth-child(4n) { animation-duration: 0.64s; animation-delay: -0.35s; }
+    .spectrum-bar-row span:nth-child(5n) { animation-duration: 0.92s; animation-delay: -0.1s; }
+    @keyframes specBounce {
+      0% { transform: scaleY(0.16); opacity: 0.6; }
+      50% { transform: scaleY(0.68); opacity: 0.9; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* Dynamic stage glow breathing while active */
+    .stage-card.is-live .stage-glow {
+      animation: stageBreathe 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes stageBreathe {
+      0% { opacity: 0.65; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Bigger Reveal Album Cover + Team Hero Banner */
+    .turn-hero {
+      padding: 6px 18px 6px 6px;
+      font-size: 0.96rem;
+      gap: 11px;
+    }
+    .cover-box {
+      width: 212px;
+      height: 212px;
+      border-radius: 26px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), 0 0 36px rgba(139, 92, 246, 0.28);
+    }
+
+    /* Bigger team photos in Free Mode quick-score buttons */
+    .free-team-btn {
+      padding: 9px 11px;
+      gap: 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -1009,7 +1213,7 @@
   <div id="splash" title="Toca para entrar">
     <div class="vinyl"></div>
     <h1 class="splash-title">BEAT 10</h1>
-    <div class="pill">🔥 v3.1 · Hits Engine</div>
+    <div class="pill">v3.3 · Dynamic Stage</div>
     <div class="eq-bars"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <p class="text-muted" style="margin:0;">Clásico (10s + 30s) · Modo Libre · Spotify Connect</p>
   </div>
@@ -1020,7 +1224,7 @@
         <div class="brand-logo">B10</div>
         <div>
           <h1>BEAT 10</h1>
-          <small>v3.1 · Hits Engine</small>
+          <small>v3.3 · Dynamic Stage</small>
         </div>
       </div>
       <div style="display:flex;gap:7px;">
@@ -1166,7 +1370,7 @@
         <div class="card-header">
           <div class="card-title-group">
             <span class="step-badge">3</span>
-            <h2 class="card-title">Géneros, Idioma y Época</h2>
+            <h2 class="card-title">Géneros, Búsqueda Libre y Época</h2>
           </div>
           <button id="btn-clear-genres" class="btn btn-outline btn-sm" type="button">Limpiar</button>
         </div>
@@ -1188,10 +1392,32 @@
           <button class="seg-btn" data-lang="es" type="button"><span>🇲🇽 Español</span><small>Catálogo MX</small></button>
         </div>
 
-        <label class="field-label">Elige uno o varios géneros (sin marcar = variedad total):</label>
+        <label class="field-label">Elige uno o varios géneros (23 disponibles — sin marcar = variedad total):</label>
         <div id="genre-chips" class="chips"></div>
 
-        <div class="mt-16">
+        <!-- Custom Manual Keyword Search Box -->
+        <div class="custom-search-box">
+          <label class="field-label" for="custom-keyword-input" style="color:#ddd6fe;">
+            🔎 Búsqueda manual en Spotify (agrega géneros, artistas, temas o palabras):
+          </label>
+          <div class="input-row">
+            <input id="custom-keyword-input" type="text" placeholder="Ej. corridos tumbados, Linkin Park, navidad, Disney..." autocomplete="off" />
+            <button id="btn-add-keyword" class="btn btn-secondary btn-sm" style="min-height:44px;white-space:nowrap;" type="button">+ Agregar</button>
+          </div>
+          <div id="custom-keyword-chips" class="chips mt-8"></div>
+          <div class="toggle-row" style="padding:8px 0 0;border-bottom:none;">
+            <div class="toggle-text">
+              <strong style="font-size:0.82rem;">Aplicar filtro de años a mis palabras manuales</strong>
+              <small>Apagado = busca los mayores éxitos de tus palabras sin importar el rango de años.</small>
+            </div>
+            <label class="switch">
+              <input id="opt-custom-year-filter" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-12">
           <label class="field-label">Décadas rápidas:</label>
           <div id="decade-chips" class="chips"></div>
         </div>
@@ -1376,8 +1602,9 @@
               </div>
             </div>
 
-            <div class="eq-bars" style="margin:0 auto 16px;">
-              <span></span><span></span><span></span><span></span><span></span><span></span>
+            <div class="spectrum-bar-row" id="classic-eq">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
 
             <div class="grid-2 mt-12">
@@ -1388,18 +1615,21 @@
 
           <!-- PHASE: FREE MODE LISTENING (Manual Reveal, No Timer Cutoff) -->
           <div id="phase-free-listening" class="hidden">
-            <div class="free-disc-wrap">
-              <div class="free-pulse" id="free-pulse"></div>
-              <div class="vinyl" id="free-vinyl" style="width:146px;height:146px;"></div>
+            <div class="deck-stage playing" id="free-deck-stage">
+              <div class="sonic-ring"></div>
+              <div class="sonic-ring r2"></div>
+              <div class="sonic-ring r3"></div>
+              <div class="vinyl playing-glow" id="free-vinyl" style="width:162px;height:162px;"></div>
             </div>
 
             <div class="elapsed-chip">
-              <span>🎵 Reproduciendo</span>
+              <span>Reproduciendo</span>
               <span id="free-elapsed">00:00</span>
             </div>
 
-            <div class="eq-bars" id="free-eq" style="margin:0 auto 16px;">
-              <span></span><span></span><span></span><span></span><span></span><span></span>
+            <div class="spectrum-bar-row" id="free-eq">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
 
             <p class="text-muted" style="margin:0 0 14px;">La canción permanece oculta hasta que tú decidas revelarla.</p>
@@ -1556,15 +1786,15 @@
   <div id="modal-help" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="card-header" style="margin-bottom:8px;">
-        <h3 class="card-title">❓ Guía rápida (v3.1 Hits)</h3>
+        <h3 class="card-title">❓ Guía rápida (v3.3)</h3>
         <button class="btn btn-outline btn-sm" data-close-modal="modal-help" type="button">✕</button>
       </div>
       <div class="text-muted" style="font-size:0.85rem;line-height:1.58;">
         <p><strong>1. Modo Clásico vs. Modo Libre:</strong><br/>
         • <em>Clásico:</em> 10s secretos con reloj circular + 30s de celebración por turnos.<br/>
         • <em>Libre:</em> La canción suena sin límite y solo se revela al pulsar <strong>Revelar</strong>; solo avanzas al pulsar <strong>Siguiente</strong> (y siempre tienes <strong>Saltar</strong>).</p>
-        <p><strong>2. Motor de Éxitos (v3.1):</strong><br/>
-        En <em>🔥 Súper Éxitos</em>, el juego elige artistas icónicos de cada género y época y selecciona sus canciones más famosas y cantables, filtrando versiones en vivo, remixes y karaoke. Si quieres más reto, cambia a <em>Equilibrado</em> o <em>Experto</em>.</p>
+        <p><strong>2. Motor de Éxitos + Búsqueda Manual (v3.2):</strong><br/>
+        Ahora cuentas con <strong>23 géneros</strong> y una caja de <strong>Búsqueda manual</strong> para escribir cualquier artista, subgénero o temática (ej. <em>navidad</em>, <em>Linkin Park</em>, <em>corridos tumbados</em>) y buscarlo directo en Spotify. Puedes usar solo tus palabras manuales o combinarlas con los géneros.</p>
         <p><strong>3. Fotos de equipos:</strong><br/>
         Toca 📷 para tomar foto en vivo o 🖼️ para elegir de tu galería. Las fotos se optimizan automáticamente para que carguen al instante.</p>
         <p><strong>4. Evitar spoilers con Spotify:</strong><br/>
@@ -1861,6 +2091,164 @@
           ["Hans Zimmer", 1994, 2024, "en"], ["John Williams", 1975, 2008, "en"],
           ["LiSA", 2019, 2024, "en"], ["YOASOBI", 2020, 2025, "en"], ["Kenshi Yonezu", 2018, 2025, "en"]
         ]
+      },
+      {
+        id: "corridos_tumbados", label: "🌵 Corridos Tumbados / Sierreño", defaultMarket: "MX", forceMarket: "MX",
+        subgenres: ["corridos tumbados", "sad sierreno", "sierreno", "corridos belicos", "musica mexicana"],
+        artists: [
+          ["Peso Pluma", 2022, 2026, "es"], ["Natanael Cano", 2019, 2026, "es"], ["Junior H", 2020, 2026, "es"],
+          ["Fuerza Regida", 2020, 2026, "es"], ["Gabito Ballesteros", 2022, 2026, "es"], ["Tito Double P", 2023, 2026, "es"],
+          ["Oscar Maydon", 2022, 2026, "es"], ["Chino Pacas", 2023, 2026, "es"], ["Xavi", 2023, 2026, "es"],
+          ["Eslabón Armado", 2020, 2026, "es"], ["Ariel Camacho", 2014, 2016, "es"], ["Marca MP", 2019, 2025, "es"],
+          ["Luis R Conriquez", 2021, 2026, "es"], ["Neton Vega", 2024, 2026, "es"], ["Jasiel Nuñez", 2022, 2026, "es"],
+          ["Los Dareyes De La Sierra", 2005, 2025, "es"], ["DannyLux", 2021, 2025, "es"], ["Iván Cornejo", 2021, 2025, "es"],
+          ["Herencia de Patrones", 2019, 2024, "es"], ["Calle 24", 2022, 2026, "es"], ["Victor Mendivil", 2023, 2026, "es"]
+        ]
+      },
+      {
+        id: "salsa_bachata", label: "🌹 Salsa / Bachata", defaultMarket: "MX", forceMarket: "MX",
+        subgenres: ["salsa", "bachata", "salsa romantica", "salsa clasica", "tropical"],
+        artists: [
+          ["Marc Anthony", 1993, 2024, "es"], ["Romeo Santos", 2011, 2024, "es"], ["Aventura", 2002, 2010, "es"],
+          ["Prince Royce", 2010, 2023, "es"], ["Héctor Lavoe", 1973, 1987, "es"], ["Willie Colón", 1972, 1988, "es"],
+          ["Frankie Ruiz", 1985, 1996, "es"], ["Gilberto Santa Rosa", 1990, 2015, "es"], ["Grupo Niche", 1984, 2008, "es"],
+          ["Rubén Blades", 1978, 1998, "es"], ["Eddie Santiago", 1986, 1995, "es"], ["Jerry Rivera", 1992, 2002, "es"],
+          ["Juan Luis Guerra", 1989, 2018, "es"], ["Víctor Manuelle", 1996, 2018, "es"], ["Maelo Ruiz", 1995, 2012, "es"],
+          ["Tito Nieves", 1988, 2008, "es"], ["Oscar D'León", 1975, 1998, "es"], ["Celia Cruz", 1974, 2003, "es"],
+          ["Joe Arroyo", 1981, 1996, "es"], ["Toby Love", 2006, 2016, "es"], ["Elvis Martínez", 1998, 2018, "es"]
+        ]
+      },
+      {
+        id: "punk_emo", label: "🖤 Punk / Emo / Pop-Punk", defaultMarket: "US", forceMarket: null,
+        subgenres: ["pop punk", "emo", "punk rock", "skate punk", "post-hardcore"],
+        artists: [
+          ["My Chemical Romance", 2004, 2012, "en"], ["Paramore", 2005, 2023, "en"], ["Fall Out Boy", 2005, 2018, "en"],
+          ["Panic! At The Disco", 2005, 2019, "en"], ["Blink-182", 1997, 2023, "en"], ["Green Day", 1994, 2012, "en"],
+          ["Sum 41", 2001, 2011, "en"], ["Simple Plan", 2002, 2012, "en"], ["Avril Lavigne", 2002, 2014, "en"],
+          ["The Offspring", 1994, 2008, "en"], ["Good Charlotte", 2002, 2008, "en"], ["Jimmy Eat World", 2001, 2008, "en"],
+          ["All Time Low", 2007, 2020, "en"], ["Pierce The Veil", 2010, 2023, "en"], ["Yellowcard", 2003, 2008, "en"],
+          ["Ramones", 1976, 1989, "en"], ["Sex Pistols", 1977, 1979, "en"], ["The Clash", 1977, 1983, "en"],
+          ["PXNDX", 2005, 2014, "es"], ["Allison", 2006, 2014, "es"], ["División Minúscula", 2001, 2016, "es"],
+          ["Insite", 2007, 2013, "es"], ["Nikki Clan", 2006, 2009, "es"], ["Delux", 2005, 2010, "es"]
+        ]
+      },
+      {
+        id: "kpop", label: "🌸 K-Pop", defaultMarket: "US", forceMarket: "US",
+        subgenres: ["k-pop", "k-pop boy group", "k-pop girl group"],
+        artists: [
+          ["BTS", 2015, 2025, "en"], ["BLACKPINK", 2016, 2025, "en"], ["TWICE", 2016, 2025, "en"],
+          ["PSY", 2012, 2022, "en"], ["Stray Kids", 2019, 2026, "en"], ["NewJeans", 2022, 2025, "en"],
+          ["SEVENTEEN", 2016, 2025, "en"], ["Jung Kook", 2023, 2025, "en"], ["ROSÉ", 2021, 2026, "en"],
+          ["LISA", 2021, 2025, "en"], ["FIFTY FIFTY", 2023, 2025, "en"], ["LE SSERAFIM", 2022, 2026, "en"],
+          ["aespa", 2021, 2026, "en"], ["(G)I-DLE", 2018, 2025, "en"], ["EXO", 2013, 2023, "en"],
+          ["BIGBANG", 2008, 2022, "en"], ["TOMORROW X TOGETHER", 2019, 2025, "en"], ["ENHYPEN", 2021, 2025, "en"],
+          ["ITZY", 2019, 2024, "en"], ["IVE", 2021, 2025, "en"], ["Red Velvet", 2015, 2024, "en"], ["ILLIT", 2024, 2026, "en"]
+        ]
+      },
+      {
+        id: "reggae_ska", label: "🦁 Reggae / Ska", defaultMarket: "MX", forceMarket: null,
+        subgenres: ["reggae", "roots reggae", "latin ska", "ska", "reggae en espanol"],
+        artists: [
+          ["Bob Marley & The Wailers", 1973, 1984, "en"], ["UB40", 1983, 1995, "en"], ["Sublime", 1992, 1997, "en"],
+          ["No Doubt", 1995, 2004, "en"], ["Damian Marley", 2005, 2015, "en"], ["Shaggy", 1995, 2005, "en"],
+          ["Sean Paul", 2002, 2016, "en"], ["Inner Circle", 1992, 1996, "en"], ["MAGIC!", 2014, 2018, "en"],
+          ["Cultura Profética", 1998, 2020, "es"], ["Los Cafres", 1994, 2016, "es"], ["Gondwana", 1997, 2014, "es"],
+          ["Dread Mar I", 2008, 2020, "es"], ["Los Pericos", 1987, 2006, "es"], ["Ska-P", 1996, 2014, "es"],
+          ["Panteón Rococó", 1999, 2018, "es"], ["Inspector", 2001, 2014, "es"], ["Los Fabulosos Cadillacs", 1987, 2002, "es"],
+          ["Los Auténticos Decadentes", 1989, 2012, "es"], ["Manu Chao", 1998, 2008, "es"], ["Salón Victoria", 2000, 2012, "es"],
+          ["Los Caligaris", 2004, 2022, "es"]
+        ]
+      },
+      {
+        id: "country", label: "🪕 Country", defaultMarket: "US", forceMarket: "US",
+        subgenres: ["country", "classic country", "contemporary country", "country pop", "outlaw country"],
+        artists: [
+          ["Johnny Cash", 1965, 2002, "en"], ["Dolly Parton", 1973, 1990, "en"], ["Shania Twain", 1995, 2004, "en"],
+          ["John Denver", 1971, 1978, "en"], ["Willie Nelson", 1975, 1990, "en"], ["Kenny Rogers", 1977, 1986, "en"],
+          ["Alan Jackson", 1990, 2006, "en"], ["Tim McGraw", 1994, 2015, "en"], ["Carrie Underwood", 2005, 2018, "en"],
+          ["Luke Combs", 2017, 2025, "en"], ["Morgan Wallen", 2019, 2026, "en"], ["Chris Stapleton", 2015, 2024, "en"],
+          ["Zach Bryan", 2021, 2025, "en"], ["Shaboozey", 2024, 2026, "en"], ["Blake Shelton", 2001, 2020, "en"],
+          ["Keith Urban", 2002, 2018, "en"], ["Zac Brown Band", 2008, 2016, "en"], ["Florida Georgia Line", 2012, 2019, "en"],
+          ["Darius Rucker", 2008, 2015, "en"], ["Billy Ray Cyrus", 1992, 1995, "en"], ["Miley Cyrus", 2009, 2012, "en"]
+        ]
+      },
+      {
+        id: "jazz_blues", label: "🎷 Jazz / Blues / Soul", defaultMarket: "US", forceMarket: "US",
+        subgenres: ["jazz", "vocal jazz", "blues", "classic soul", "rhythm and blues", "swing"],
+        artists: [
+          ["Frank Sinatra", 1955, 1980, "en"], ["Louis Armstrong", 1955, 1970, "en"], ["Ella Fitzgerald", 1955, 1972, "en"],
+          ["Nina Simone", 1958, 1975, "en"], ["Nat King Cole", 1955, 1966, "en"], ["Ray Charles", 1959, 1975, "en"],
+          ["Etta James", 1960, 1975, "en"], ["Aretha Franklin", 1967, 1986, "en"], ["B.B. King", 1965, 1995, "en"],
+          ["Otis Redding", 1965, 1968, "en"], ["Bill Withers", 1971, 1980, "en"], ["Ben E. King", 1961, 1975, "en"],
+          ["Sam Cooke", 1957, 1965, "en"], ["Miles Davis", 1959, 1975, "en"], ["Norah Jones", 2002, 2012, "en"],
+          ["Michael Bublé", 2003, 2020, "en"], ["Amy Winehouse", 2006, 2008, "en"], ["Leon Bridges", 2015, 2022, "en"],
+          ["Laufey", 2022, 2026, "en"], ["Gary Moore", 1990, 1996, "en"], ["Eric Clapton", 1970, 1998, "en"]
+        ]
+      },
+      {
+        id: "disney_kids", label: "🏰 Disney / Infantiles", defaultMarket: "MX", forceMarket: null,
+        subgenres: ["disney", "children's music", "musica infantil", "movie tunes"],
+        hitQueries: [
+          ["Libre Soy Carmen Sarahí Frozen", 2013, 2016, "es"],
+          ["Recuérdame Carlos Rivera Coco", 2017, 2020, "es"],
+          ["Yo Soy Tu Amigo Fiel Toy Story", 1995, 2005, "es"],
+          ["No Se Habla de Bruno Encanto", 2021, 2023, "es"],
+          ["Un Mundo Ideal Aladdin", 1992, 1996, "es"],
+          ["Bajo el Mar La Sirenita", 1989, 1995, "es"],
+          ["Hakuna Matata El Rey León", 1994, 1998, "es"],
+          ["Cuán Lejos Voy Moana", 2016, 2019, "es"],
+          ["De Nada Moana", 2016, 2019, "es"],
+          ["Hombres de Acción Mulan", 1998, 2002, "es"],
+          ["En Mi Corazón Vivirás Tarzán", 1999, 2002, "es"],
+          ["Colores en el Viento Pocahontas", 1995, 1998, "es"],
+          ["Un Poco Loco Coco", 2017, 2020, "es"],
+          ["No Importa la Distancia Hércules", 1997, 2000, "es"],
+          ["El Patio de Mi Casa Tatiana", 1995, 2010, "es"],
+          ["La Feria de Cepillín", 1977, 1995, "es"],
+          ["El Ratón Vaquero Cri-Cri", 1960, 1990, "es"],
+          ["Let It Go Idina Menzel", 2013, 2016, "en"],
+          ["A Whole New World Aladdin", 1992, 1996, "en"],
+          ["Under the Sea The Little Mermaid", 1989, 1994, "en"],
+          ["How Far I'll Go Auli'i Cravalho", 2016, 2019, "en"],
+          ["You've Got a Friend in Me Randy Newman", 1995, 2000, "en"],
+          ["We Don't Talk About Bruno Encanto", 2021, 2023, "en"],
+          ["Peaches Jack Black", 2023, 2025, "en"],
+          ["You're Welcome Dwayne Johnson", 2016, 2019, "en"],
+          ["I'll Make a Man Out of You Donny Osmond", 1998, 2002, "en"],
+          ["Everything Is Awesome Tegan and Sara", 2014, 2016, "en"]
+        ],
+        artists: [
+          ["Tatiana", 1995, 2015, "es"], ["Cri-Cri", 1960, 1995, "es"], ["Bely y Beto", 2015, 2025, "es"]
+        ]
+      },
+      {
+        id: "navidad", label: "🎄 Navidad / Villancicos", defaultMarket: "MX", forceMarket: null,
+        subgenres: ["christmas", "navidad", "villancicos"],
+        hitQueries: [
+          ["All I Want for Christmas Is You Mariah Carey", 1994, 2026, "en"],
+          ["Last Christmas Wham!", 1984, 2026, "en"],
+          ["Rockin' Around The Christmas Tree Brenda Lee", 1958, 2026, "en"],
+          ["Jingle Bell Rock Bobby Helms", 1957, 2026, "en"],
+          ["It's Beginning to Look a Lot like Christmas Michael Bublé", 2011, 2026, "en"],
+          ["Santa Tell Me Ariana Grande", 2014, 2026, "en"],
+          ["Snowman Sia", 2017, 2026, "en"],
+          ["Underneath the Tree Kelly Clarkson", 2013, 2026, "en"],
+          ["Let It Snow Dean Martin", 1959, 2026, "en"],
+          ["Feliz Navidad José Feliciano", 1970, 2026, "es"],
+          ["Santa Claus Llegó a la Ciudad Luis Miguel", 2006, 2026, "es"],
+          ["Blanca Navidad Luis Miguel", 2006, 2026, "es"],
+          ["Mi Burrito Sabanero", 1975, 2026, "es"],
+          ["Los Peces en el Río", 1980, 2026, "es"],
+          ["Campana Sobre Campana", 1980, 2026, "es"],
+          ["Ven a Cantar Navidad", 1986, 2026, "es"],
+          ["Navidad Rock", 1985, 2026, "es"],
+          ["Rodolfo el Reno", 1985, 2026, "es"],
+          ["Noche de Paz", 1980, 2026, "es"],
+          ["El Niño del Tambor Raphael", 1965, 2026, "es"]
+        ],
+        artists: [
+          ["Michael Bublé", 2011, 2024, "en"], ["Luis Miguel", 2006, 2024, "es"]
+        ]
       }
     ];
 
@@ -1908,6 +2296,7 @@
       fameLevel: "hits", // "hits" | "balanced" | "deep"
       langPref: "mixed", // "mixed" | "en" | "es"
       selectedGenres: new Set(),
+      customKeywords: [],
       yearFrom: 1980,
       yearTo: 2026,
       teamCount: 2,
@@ -1923,7 +2312,8 @@
         pauseBeforeReveal: false,
         halfPoint: true,
         sfx: true,
-        filterPlaylistYear: false
+        filterPlaylistYear: false,
+        customYearFilter: false
       },
       spotify: {
         clientId: "",
@@ -2085,7 +2475,7 @@
     async function handleTeamPhotoSelected(file) {
       if (!file) return;
       try {
-        const dataUrl = await compressImageFileToSquareDataUrl(file, 200, 0.78);
+        const dataUrl = await compressImageFileToSquareDataUrl(file, 320, 0.82);
         state.teamProfiles[activePhotoTeamIdx].avatar = dataUrl;
         saveTeamProfiles();
         renderTeamInputs();
@@ -2667,9 +3057,10 @@
       let finalQueue = [...primaryPass];
 
       if (!uniqueArtistOnly || finalQueue.length < neededCount) {
+        const cap = uniqueArtistOnly ? 2 : 99;
         for (const t of overflowPass) {
           const count = artistCounts.get(t.primaryArtistKey) || 0;
-          if (count < 2) {
+          if (count < cap) {
             artistCounts.set(t.primaryArtistKey, count + 1);
             finalQueue.push(t);
           }
@@ -2754,17 +3145,20 @@
       return curateDiverseQueue(mapped, neededCount, state.options.uniqueArtist);
     }
 
-    async function fetchTracksFromSpotifySearch(neededCount, existingIds = new Set(), onProgress = null, usedArtistKeys = new Set()) {
+    async function fetchTracksFromSpotifySearch(neededCount, existingIds = new Set(), onProgress = null, usedArtistKeys = new Set(), pageRound = 0) {
       const userMarket = state.spotify.user?.country || "MX";
       const yFrom = Math.min(state.yearFrom, state.yearTo);
       const yTo = Math.max(state.yearFrom, state.yearTo);
       const fame = state.fameLevel; // "hits" | "balanced" | "deep"
+      const customKws = [...state.customKeywords];
+      const hasCustom = customKws.length > 0;
+      const hasPreset = state.selectedGenres.size > 0;
 
-      // Determine selected or auto-varied genres
-      let chosen;
-      if (state.selectedGenres.size > 0) {
+      // Determine preset genres: if user ONLY entered custom keywords, do NOT pollute with random preset genres!
+      let chosen = [];
+      if (hasPreset) {
         chosen = GENRES.filter((g) => state.selectedGenres.has(g.id));
-      } else {
+      } else if (!hasCustom) {
         const eligible = GENRES.filter((g) => {
           if (state.langPref === "en") return g.defaultMarket === "US" || !g.forceMarket;
           if (state.langPref === "es") return g.defaultMarket === "MX" || !g.forceMarket;
@@ -2777,11 +3171,82 @@
       const foundArtistKeys = new Set(usedArtistKeys);
       let progressCount = 0;
 
-      // ===== PHASE A: ICONIC HITMAKERS ENGINE (Used in "hits" and "balanced") =====
-      if (fame === "hits" || fame === "balanced") {
+      // ===== PHASE 0: MANUAL CUSTOM KEYWORDS SEARCH =====
+      if (hasCustom) {
+        const kwMarket = state.langPref === "en" ? "US" : state.langPref === "es" ? "MX" : userMarket;
+        // Decide how many 10-track pages per keyword based on whether custom keywords carry the whole game or share with genres
+        const totalShareNeeded = hasPreset ? Math.ceil(neededCount * 0.55) : neededCount + 6;
+        const pagesPerKw = Math.max(1, Math.min(4, Math.ceil(totalShareNeeded / (customKws.length * 4))));
+        const baseOffset = pageRound * 20;
+
+        const kwPlan = [];
+        for (const kw of customKws) {
+          const cleanKw = kw.trim();
+          if (!cleanKw) continue;
+          const queryWithEra = state.options.customYearFilter ? `${cleanKw} year:${yFrom}-${yTo}` : cleanKw;
+          const kwId = "custom_" + normalizePlain(cleanKw);
+
+          for (let p = 0; p < pagesPerKw; p++) {
+            const extraDepth = fame === "deep" ? 10 : 0;
+            const offset = baseOffset + p * 10 + (p === 0 ? extraDepth : 0);
+            kwPlan.push({
+              q: queryWithEra,
+              rawKw: cleanKw,
+              market: kwMarket,
+              genreLabel: `🔎 ${cleanKw}`,
+              genreId: kwId,
+              offset: Math.min(offset, 80)
+            });
+          }
+        }
+
+        const kwTasks = kwPlan.map((item) => async () => {
+          try {
+            const qs = new URLSearchParams({
+              q: item.q,
+              type: "track",
+              market: item.market,
+              limit: "10",
+              offset: String(item.offset)
+            });
+            const data = await spotifyApi("/search?" + qs.toString());
+            let items = (data?.tracks?.items || []).filter((t) => isCleanSingableTrack(t, state.options.cleanVersions, item.genreId));
+            // Relax live/remix filter if strict clean wiped out everything (e.g. user typed "unplugged" or "remix"!)
+            if (!items.length && state.options.cleanVersions) {
+              items = (data?.tracks?.items || []).filter((t) => isCleanSingableTrack(t, false, item.genreId));
+            }
+
+            const ranked = items
+              .map((t, idx) => {
+                const pop = typeof t.popularity === "number" ? t.popularity : 0;
+                return { t, score: pop + (10 - idx) * 7 };
+              })
+              .sort((a, b) => b.score - a.score);
+
+            for (const { t, score } of ranked) {
+              const mapped = mapSpotifyTrack(t, item.genreLabel, item.genreId, score);
+              if (mapped && !existingIds.has(mapped.id)) {
+                rawPool.push(mapped);
+                foundArtistKeys.add(mapped.primaryArtistKey);
+              }
+            }
+            progressCount = rawPool.length;
+            if (onProgress) onProgress(progressCount, neededCount);
+          } catch (err) {
+            console.warn("Custom keyword batch skipped:", item.q, err.message);
+            if (err.status === 401 || err.status === 403) throw err;
+          }
+        });
+
+        await runInBatches(kwTasks, 3, 80);
+      }
+
+      // ===== PHASE A: ICONIC HITMAKERS ENGINE (For preset genres in "hits" and "balanced") =====
+      if (chosen.length > 0 && (fame === "hits" || fame === "balanced")) {
+        const presetNeeded = hasCustom ? Math.max(Math.ceil(neededCount * 0.6), 8) : neededCount;
         const targetHitQueries = fame === "hits"
-          ? Math.max(neededCount + 5, 16)
-          : Math.max(Math.ceil(neededCount * 0.7), 10);
+          ? Math.max(presetNeeded + 5, 16)
+          : Math.max(Math.ceil(presetNeeded * 0.7), 10);
 
         const perGenreBuckets = [];
 
@@ -2789,7 +3254,6 @@
           const cleanLabel = g.label.replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+\s*/, "");
           const bucket = [];
 
-          // 1. Soundtrack iconic song queries
           if (Array.isArray(g.hitQueries) && g.hitQueries.length) {
             const matchingSongs = g.hitQueries.filter(([, s, e, lang]) => {
               const eraOk = e >= yFrom && s <= yTo;
@@ -2801,12 +3265,10 @@
             }
           }
 
-          // 2. Iconic artists matching era & language preference
           if (Array.isArray(g.artists) && g.artists.length) {
             const matchingArtists = g.artists.filter(([name, s, e, lang]) => {
               const eraOk = e >= yFrom && s <= yTo;
               const notUsed = !foundArtistKeys.has(normalizePlain(name));
-              // Respect langPref for bilingual genres (hiphop, baladas, indie, soundtrack)
               const langOk = g.forceMarket || state.langPref === "mixed" || lang === state.langPref;
               return eraOk && notUsed && langOk;
             });
@@ -2818,7 +3280,6 @@
           if (bucket.length) perGenreBuckets.push(bucket);
         }
 
-        // Round-robin interleave across selected genres so every genre gets fair representation
         const anchorPlan = [];
         const shuffledBuckets = shuffle(perGenreBuckets);
         let moreLeft = true;
@@ -2840,7 +3301,7 @@
             const qs = new URLSearchParams({
               q: queryStr,
               type: "track",
-              market: userMarket, // 100% playable in user's own country!
+              market: userMarket,
               limit: "10",
               offset: "0"
             });
@@ -2870,8 +3331,8 @@
         await runInBatches(anchorTasks, 3, 80);
       }
 
-      // ===== PHASE B: SMART GENRE TOP-10 SEARCH (Used in "deep", "balanced", or if "hits" needs extra songs) =====
-      const needGenreSearch = fame === "deep" || fame === "balanced" || rawPool.length < neededCount;
+      // ===== PHASE B: SMART GENRE TOP-10 SEARCH (For preset genres in "deep", "balanced", or sparse hits) =====
+      const needGenreSearch = chosen.length > 0 && (fame === "deep" || fame === "balanced" || rawPool.length < neededCount);
       if (needGenreSearch) {
         const plan = [];
         const slicesPerGenre = fame === "deep"
@@ -2887,7 +3348,6 @@
           for (let i = 0; i < slicesPerGenre; i++) {
             const sub = subs[i % subs.length];
             const [sy, ey] = yearSlices[i % yearSlices.length];
-            // Crucial fix: in hits/balanced keep offset=0 for popular songs; only dig to offset 10-20 in Expert!
             const offset = fame === "deep" ? Math.floor(Math.random() * 3) * 10 : 0;
             plan.push({
               q: `genre:"${sub}" year:${sy}-${ey}`,
@@ -2911,7 +3371,6 @@
             const data = await spotifyApi("/search?" + qs.toString());
             const items = (data?.tracks?.items || []).filter((t) => isCleanSingableTrack(t, state.options.cleanVersions, item.genreId));
 
-            // Prefer higher popularity & top rank results
             const ranked = items
               .map((t, idx) => {
                 const pop = typeof t.popularity === "number" ? t.popularity : 0;
@@ -2938,7 +3397,11 @@
         await runInBatches(genreTasks, 3, 80);
       }
 
-      return curateDiverseQueue(rawPool, neededCount, state.options.uniqueArtist, existingIds);
+      // If user typed a single artist name manually (e.g. "Linkin Park"), allow multiple tracks from that artist!
+      const allowRepeatArtistForManual = hasCustom && !hasPreset && customKws.length <= 2;
+      const effectiveUniqueArtist = allowRepeatArtistForManual ? false : state.options.uniqueArtist;
+
+      return curateDiverseQueue(rawPool, neededCount, effectiveUniqueArtist, existingIds);
     }
 
     /* ==================== SPOTIFY CONNECT PLAYBACK ==================== */
@@ -3058,6 +3521,9 @@
     }
 
     async function startNewGame() {
+      // Auto-add any pending text the user typed in the manual keyword box without hitting "+ Agregar"
+      commitPendingKeywordInput(false);
+
       const errBox = $("setup-error");
       errBox.classList.add("hidden");
 
@@ -3157,6 +3623,7 @@
           currentPointsAwarded: null,
           freeAwardedTeamId: null,
           isTiebreaker: false,
+          freePageRound: 0,
           history: []
         };
 
@@ -3188,6 +3655,7 @@
       guessInterval = null;
       celebrateInterval = null;
       freeElapsedInterval = null;
+      document.querySelector(".stage-card")?.classList.remove("is-live");
       stopDemoAudio();
       localAudio.pause();
       if (state.game?.source === "spotify") {
@@ -3246,7 +3714,7 @@
         $("round-progress-text").textContent = g.isTiebreaker
           ? `🔥 Muerte Súbita · Turno ${g.roundIndex + 1} de ${g.turnOrder.length}`
           : `Canción ${g.roundIndex + 1} de ${g.turnOrder.length} · ${team.name} (${Math.min(songNumForTeam, g.songsPerTeam)}/${g.songsPerTeam})`;
-        $("turn-hero").innerHTML = `${renderAvatarHtml(team, "avatar-sm")}<span>${g.isTiebreaker ? "🔥 Desempate: " : "Turno: "}${escapeHtml(team.name)}</span>`;
+        $("turn-hero").innerHTML = `${renderAvatarHtml(team, "avatar-md")}<span>${g.isTiebreaker ? "🔥 Desempate: " : "Turno: "}${escapeHtml(team.name)}</span>`;
         $("ready-headline").textContent = `¿Listos, ${team.name}?`;
         $("ready-subtext").textContent = "Sonarán 10 segundos secretos. ¡Atentos!";
         $("btn-play-round").textContent = "▶ Reproducir 10 segundos";
@@ -3276,7 +3744,8 @@
       try {
         const existing = new Set(state.game.queue.map((t) => t.id));
         const usedArtists = new Set(state.game.queue.map((t) => t.primaryArtistKey).filter(Boolean));
-        const more = await fetchTracksFromSpotifySearch(16, existing, null, usedArtists);
+        state.game.freePageRound = (state.game.freePageRound || 0) + 1;
+        const more = await fetchTracksFromSpotifySearch(16, existing, null, usedArtists, state.game.freePageRound);
         if (more.length && state.game) {
           state.game.queue.push(...more);
           saveGameState();
@@ -3355,8 +3824,10 @@
       $("free-elapsed").textContent = "00:00";
       $("btn-free-pause-listen").textContent = "⏸️ Pausar";
       $("free-vinyl").classList.remove("paused");
-      $("free-pulse").classList.remove("paused");
+      $("free-vinyl").classList.add("playing-glow");
+      $("free-deck-stage")?.classList.add("playing");
       $("free-eq").classList.remove("paused");
+      document.querySelector(".stage-card")?.classList.add("is-live");
 
       clearInterval(freeElapsedInterval);
       freeElapsedInterval = setInterval(() => {
@@ -3375,16 +3846,20 @@
         stopAudioOnly();
         $("btn-free-pause-listen").textContent = "▶️ Reanudar";
         $("free-vinyl").classList.add("paused");
-        $("free-pulse").classList.add("paused");
+        $("free-vinyl").classList.remove("playing-glow");
+        $("free-deck-stage")?.classList.remove("playing");
         $("free-eq").classList.add("paused");
+        document.querySelector(".stage-card")?.classList.remove("is-live");
       } else {
         if (state.game.source === "spotify") resumeSpotifyPlayback();
         else if (state.game.source === "mp3") localAudio.play().catch(() => {});
         else startDemoAudio(state.game.currentTrack);
         $("btn-free-pause-listen").textContent = "⏸️ Pausar";
         $("free-vinyl").classList.remove("paused");
-        $("free-pulse").classList.remove("paused");
+        $("free-vinyl").classList.add("playing-glow");
+        $("free-deck-stage")?.classList.add("playing");
         $("free-eq").classList.remove("paused");
+        document.querySelector(".stage-card")?.classList.add("is-live");
       }
     }
 
@@ -3525,7 +4000,7 @@
         btn.type = "button";
         btn.className = "free-team-btn" + (g.freeAwardedTeamId === t.id ? " awarded" : "");
         btn.innerHTML = `
-          ${renderAvatarHtml(t, "avatar-sm")}
+          ${renderAvatarHtml(t, "avatar-md")}
           <div style="min-width:0;flex:1;">
             <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.name)}</div>
             <div style="font-size:0.72rem;color:#86efac;">${g.freeAwardedTeamId === t.id ? "+1 asignado ✓" : "+1 punto"}</div>
@@ -3839,9 +4314,56 @@
           if (state.selectedGenres.has(g.id)) state.selectedGenres.delete(g.id);
           else state.selectedGenres.add(g.id);
           renderGenreChips();
+      renderCustomKeywordChips();
         });
         box.appendChild(el);
       });
+    }
+
+    function renderCustomKeywordChips() {
+      const box = $("custom-keyword-chips");
+      box.innerHTML = "";
+      state.customKeywords.forEach((kw, idx) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "chip chip-custom";
+        el.title = "Toca para quitar";
+        el.innerHTML = `<span>🔎 ${escapeHtml(kw)}</span><span class="chip-x">✕</span>`;
+        el.addEventListener("click", () => {
+          state.customKeywords.splice(idx, 1);
+          renderCustomKeywordChips();
+        });
+        box.appendChild(el);
+      });
+    }
+
+    function commitPendingKeywordInput(showEmptyWarn = true) {
+      const inp = $("custom-keyword-input");
+      if (!inp) return;
+      const raw = inp.value.trim();
+      if (!raw) {
+        if (showEmptyWarn) showToast("Escribe una palabra, artista o género para agregar.");
+        return;
+      }
+      // Split by comma or semicolon so users can paste multiple keywords at once
+      const parts = raw.split(/[,;]+/).map((s) => s.trim()).filter(Boolean);
+      let addedCount = 0;
+      for (const p of parts) {
+        if (state.customKeywords.length >= 10) {
+          showToast("Máximo 10 palabras manuales por partida.");
+          break;
+        }
+        const exists = state.customKeywords.some((k) => normalizePlain(k) === normalizePlain(p));
+        if (!exists) {
+          state.customKeywords.push(p);
+          addedCount++;
+        }
+      }
+      inp.value = "";
+      renderCustomKeywordChips();
+      if (addedCount > 0 && showEmptyWarn) {
+        showToast(`🔎 Agregado: ${parts.join(", ")}`);
+      }
     }
 
     function renderDecadeChips() {
@@ -4074,10 +4596,24 @@
         if (e.target.files?.[0]) handleTeamPhotoSelected(e.target.files[0]);
       });
 
-      // Filters
+      // Filters & Manual Keywords
       $("btn-clear-genres").addEventListener("click", () => {
         state.selectedGenres.clear();
+        state.customKeywords = [];
+        $("custom-keyword-input").value = "";
         renderGenreChips();
+        renderCustomKeywordChips();
+        showToast("Filtros de género y búsqueda manual limpiados.");
+      });
+      $("btn-add-keyword").addEventListener("click", () => commitPendingKeywordInput(true));
+      $("custom-keyword-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitPendingKeywordInput(true);
+        }
+      });
+      $("opt-custom-year-filter").addEventListener("change", (e) => {
+        state.options.customYearFilter = e.target.checked;
       });
       $("year-from").addEventListener("change", (e) => {
         state.yearFrom = parseInt(e.target.value, 10) || 1980;
